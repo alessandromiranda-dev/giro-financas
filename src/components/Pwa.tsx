@@ -82,8 +82,14 @@ export function AvisoPwa() {
     offlineReady: [offlineReady, setOfflineReady],
   } = useRegisterSW({
     onRegisteredSW(_url, reg) {
-      // procura atualização a cada hora enquanto o app estiver aberto
-      if (reg) setInterval(() => reg.update(), 60 * 60 * 1000);
+      if (!reg) return;
+      // Procura versão nova a cada hora com o app aberto e, principalmente, sempre que ele
+      // volta para a tela: no celular o app instalado fica em segundo plano e não recarrega.
+      // Quando há versão nova, ela é instalada e a página recarrega sozinha (autoUpdate).
+      const procurar = () => { if (navigator.onLine) reg.update().catch(() => {}); };
+      setInterval(procurar, 60 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') procurar(); });
+      window.addEventListener('focus', procurar);
     },
   });
 
