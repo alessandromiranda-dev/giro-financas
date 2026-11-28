@@ -11,6 +11,8 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      // No app Android (Capacitor) os arquivos já vêm dentro do app: sem service worker.
+      disable: process.env.CAPACITOR === '1',
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'apple-touch-icon.png', 'icon.svg'],
       manifest: {
