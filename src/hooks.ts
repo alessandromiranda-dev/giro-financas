@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CONFIG_PADRAO, db } from './db/db';
 import { despesaMediaMensal, mesDe, resumoDoMes } from './domain/fluxo';
-import { recomendarSobra } from './domain/sobras';
+import { LIMITE_JUROS_CARO, recomendarSobra } from './domain/sobras';
+import { dicaMetas } from './domain/metas';
 import { hojeISO } from './domain/pendencias';
 
 /** Carrega todos os dados do banco local e recalcula quando algo muda. */
@@ -11,14 +12,16 @@ export function useDados() {
   const dividas = useLiveQuery(() => db.dividas.toArray(), []) ?? [];
   const pendencias = useLiveQuery(() => db.pendencias.toArray(), []) ?? [];
   const config = useLiveQuery(() => db.config.get(1), []) ?? CONFIG_PADRAO;
+  const metas = useLiveQuery(() => db.metas.toArray(), []) ?? [];
   /** true enquanto o banco ainda não respondeu (evita mostrar "vazio" por um instante) */
   const carregando = lidos === undefined;
-  return { lancamentos, dividas, pendencias, config, carregando };
+  return { lancamentos, dividas, pendencias, config, metas, carregando };
 }
 
 export function useInsights() {
   const dados = useDados();
-  const mes = mesDe(hojeISO());
+  const hoje = hojeISO();
+  const mes = mesDe(hoje);
   const resumo = resumoDoMes(dados.lancamentos, mes);
   const despesaMedia = despesaMediaMensal(dados.lancamentos, mes) || resumo.despesas;
   const insights = recomendarSobra({
@@ -28,5 +31,12 @@ export function useInsights() {
     mesesReserva: dados.config.mesesReserva,
     dividas: dados.dividas,
   });
-  return { ...dados, mes, resumo, despesaMedia, insights };
+  const dica = dicaMetas({
+    metas: dados.metas,
+    sobraMensal: resumo.sobra,
+    temDividaCara: dados.dividas.some((d) => d.saldo > 0 && d.jurosMensal > LIMITE_JUROS_CARO),
+    hoje,
+  });
+  if (dica) insights.push(dica);
+  return { ...dados, hoje, mes, resumo, despesaMedia, insights };
 }

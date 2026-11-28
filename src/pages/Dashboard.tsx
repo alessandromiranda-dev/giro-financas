@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Landmark, PiggyBank, Plus, Sparkles, Wallet } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Landmark, PiggyBank, Plus, Sparkles, Target, Wallet } from 'lucide-react';
 import { useInsights } from '../hooks';
 import { brl, categoriasAcimaDaMedia, gastosPorCategoria, historico, rotuloMes } from '../domain/fluxo';
 import { analisarPendencia } from '../domain/pendencias';
 import { ordenarDividas } from '../domain/dividas';
+import { analisarMeta, ordenarMetas } from '../domain/metas';
 import type { Insight } from '../domain/sobras';
 import { InsightCard, Secao } from '../components/ui';
 import { IconeCategoria, nomeCurto, visualCategoria } from '../components/categorias';
@@ -15,7 +16,7 @@ import { LinhaLancamento } from '../components/LinhaLancamento';
 const MAX_DICAS = 3;
 
 export default function Dashboard() {
-  const { lancamentos, dividas, pendencias, config, mes, resumo, despesaMedia, insights, carregando } = useInsights();
+  const { lancamentos, dividas, pendencias, config, metas, hoje, mes, resumo, despesaMedia, insights, carregando } = useInsights();
   const abrir = useAbrirLancamento();
   const [todasDicas, setTodasDicas] = useState(false);
 
@@ -163,6 +164,33 @@ export default function Dashboard() {
           </div>
         </Secao>
       </div>
+
+      {metas.length > 0 && (
+        <Secao titulo="Metas" icone={Target} extra={<Link to="/metas" className="link text-sm">Ver todas</Link>}>
+          <ul className="grid gap-3 md:grid-cols-3">
+            {ordenarMetas(metas, hoje).filter((m) => analisarMeta(m, hoje).situacao !== 'concluida').slice(0, 3).map((m) => {
+              const a = analisarMeta(m, hoje);
+              return (
+                <li key={m.id}>
+                  <Link to="/metas" className="flex items-center gap-3 rounded-xl p-1 transition hover:bg-slate-50">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xl" aria-hidden="true">{m.icone}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2 text-sm">
+                        <span className="truncate font-medium text-slate-700">{m.nome}</span>
+                        <span className="shrink-0 text-xs tabular-nums text-slate-500">{Math.round(a.progresso * 100)}%</span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                        <div className={`h-full rounded-full ${a.situacao === 'atrasada' ? 'bg-rose-500' : 'bg-emerald-500'}`} style={{ width: `${a.progresso * 100}%` }} />
+                      </div>
+                      <div className="mt-1 text-xs tabular-nums text-slate-500">{brl(a.guardado)} de {brl(m.valorAlvo)}</div>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </Secao>
+      )}
 
       <Secao titulo="Últimos lançamentos" extra={<Link to="/lancamentos" className="link text-sm">Ver todos</Link>}>
         <ul className="-mx-2 divide-y divide-slate-100">

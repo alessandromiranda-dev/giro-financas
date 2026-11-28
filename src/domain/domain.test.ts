@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Divida, Lancamento, Pendencia } from './tipos';
+import type { Divida, Lancamento, Meta, Pendencia } from './tipos';
+import { analisarMeta, dicaMetas, mesesAte, ordenarMetas, totalPorMes } from './metas';
 import { ordenarDividas, simularQuitacao } from './dividas';
 import { recomendarSobra } from './sobras';
 import { analisarPendencia, canalJudicial } from './pendencias';
@@ -121,5 +122,85 @@ describe('meses', () => {
   it('somarMeses atravessa o ano nos dois sentidos', () => {
     expect(somarMeses('2026-12', 1)).toBe('2027-01');
     expect(somarMeses('2026-01', -1)).toBe('2025-12');
+  });
+});
+
+describe('metas', () => {
+  const hoje = '2026-11-28';
+  const meta = (p: Partial<Meta>): Meta => ({ nome: 'Viagem', icone: '✈️', valorAlvo: 1200, aportes: [], criadaEm: '2026-01-01', ...p });
+
+  it('mesesAte conta o mês atual e atravessa o ano', () => {
+    expect(mesesAte('2026-11', '2026-11')).toBe(1);
+    expect(mesesAte('2026-11', '2027-10')).toBe(12);
+    expect(mesesAte('2026-11', '2026-10')).toBe(0);
+  });
+  it('divide o que falta pelos meses até o prazo', () => {
+    const a = analisarMeta(meta({ prazo: '2027-10-15', aportes: [{ data: '2026-05-01', valor: 600 }] }), hoje);
+    expect(a.guardado).toBe(600);
+    expect(a.falta).toBe(600);
+    expect(a.progresso).toBe(0.5);
+    expect(a.situacao).toBe('no_prazo');
+    expect(a.mesesRestantes).toBe(12);
+    expect(a.porMes).toBe(50);
+  });
+  it('o que já foi guardado este mês conta para a parcela do mês', () => {
+    const a = analisarMeta(meta({ prazo: '2027-10-15', aportes: [{ data: '2026-11-03', valor: 120 }] }), hoje);
+    expect(a.guardadoEsteMes).toBe(120);
+    expect(a.porMes).toBe(100);
+  });
+  it('valor inicial não conta como guardado no mês', () => {
+    const a = analisarMeta(meta({ prazo: '2027-10-15', aportes: [{ data: '2026-11-28', valor: 200, inicial: true }] }), hoje);
+    expect(a.guardado).toBe(200);
+    expect(a.guardadoEsteMes).toBe(0);
+    expect(a.porMes).toBe(83.33);
+  });
+  it('retiradas reduzem o guardado', () => {
+    const a = analisarMeta(meta({ aportes: [{ data: '2026-10-01', valor: 500 }, { data: '2026-11-02', valor: -200 }] }), hoje);
+    expect(a.guardado).toBe(300);
+    expect(a.situacao).toBe('sem_prazo');
+    expect(a.porMes).toBeNull();
+  });
+  it('prazo vencido vira atrasada e pede o que falta', () => {
+    const a = analisarMeta(meta({ prazo: '2026-10-01', aportes: [{ data: '2026-05-01', valor: 1000 }] }), hoje);
+    expect(a.situacao).toBe('atrasada');
+    expect(a.porMes).toBe(200);
+  });
+  it('atingir o valor conclui a meta', () => {
+    const a = analisarMeta(meta({ prazo: '2027-01-01', aportes: [{ data: '2026-05-01', valor: 1300 }] }), hoje);
+    expect(a.situacao).toBe('concluida');
+    expect(a.progresso).toBe(1);
+    expect(a.falta).toBe(0);
+  });
+  it('total por mês e ordem da lista', () => {
+    const viagem = meta({ id: 1, prazo: '2027-10-15' });
+    const carro = meta({ id: 2, nome: 'Carro', valorAlvo: 300, prazo: '2026-12-31' });
+    const livre = meta({ id: 3, nome: 'Livre' });
+    const feita = meta({ id: 4, nome: 'Feita', valorAlvo: 10, aportes: [{ data: '2026-01-01', valor: 10 }] });
+    expect(totalPorMes([viagem, carro, livre, feita], hoje)).toBe(250);
+    const atrasada = meta({ id: 5, nome: 'Atrasada', prazo: '2026-01-01' });
+    expect(totalPorMes([viagem, atrasada], hoje)).toBe(100);
+    expect(ordenarMetas([feita, livre, viagem, carro], hoje).map((m) => m.id)).toEqual([2, 1, 3, 4]);
+  });
+});
+
+describe('dicaMetas', () => {
+  const hoje = '2026-11-28';
+  const viagem: Meta = { nome: 'Viagem', icone: '✈️', valorAlvo: 1200, prazo: '2027-10-15', aportes: [], criadaEm: '2026-01-01' };
+  it('sem metas abertas não dá dica', () => {
+    expect(dicaMetas({ metas: [], sobraMensal: 500, temDividaCara: false, hoje })).toBeNull();
+  });
+  it('sobra cobre as metas', () => {
+    const d = dicaMetas({ metas: [viagem], sobraMensal: 500, temDividaCara: false, hoje })!;
+    expect(d.nivel).toBe('acao');
+    expect(d.titulo).toContain('100,00');
+    expect(d.texto).toContain('sua meta pede');
+  });
+  it('sobra não cobre as metas', () => {
+    expect(dicaMetas({ metas: [viagem], sobraMensal: 40, temDividaCara: false, hoje })!.nivel).toBe('alerta');
+  });
+  it('com dívida cara, prioriza a dívida', () => {
+    const d = dicaMetas({ metas: [viagem], sobraMensal: 500, temDividaCara: true, hoje })!;
+    expect(d.nivel).toBe('info');
+    expect(d.texto).toContain('quitar ela primeiro');
   });
 });
