@@ -1,10 +1,13 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { exportarBackup, importarBackup } from '../db/db';
 import { Secao } from '../components/ui';
+import { pedirArmazenamentoPersistente } from '../components/Pwa';
 
 export default function Backup() {
   const input = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState('');
+  const [protegido, setProtegido] = useState<boolean | null>(null);
+  useEffect(() => { pedirArmazenamentoPersistente().then(setProtegido); }, []);
 
   async function exportar() {
     const blob = new Blob([await exportarBackup()], { type: 'application/json' });
@@ -36,6 +39,11 @@ export default function Backup() {
         <input ref={input} type="file" accept="application/json" className="hidden" onChange={(e) => e.target.files?.[0] && importar(e.target.files[0])} />
       </div>
       {msg && <p className="text-sm">{msg}</p>}
+      <p className="text-xs text-slate-500">
+        {protegido === true && '🔒 Armazenamento protegido: o navegador não vai apagar seus dados sozinho.'}
+        {protegido === false && '⚠️ O navegador não garantiu o armazenamento. Instale o app (botão no topo) para aumentar a proteção e mantenha backups.'}
+        {protegido === null && 'Este navegador não informa se o armazenamento é protegido. Mantenha backups.'}
+      </p>
     </Secao>
   );
 }

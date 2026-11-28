@@ -13,6 +13,25 @@ Web app para registrar o giro do seu dinheiro e receber orientações práticas:
 > Os dados ficam **somente no seu navegador** (IndexedDB). Nada é enviado para servidores.
 > O conteúdo jurídico e financeiro é educativo e **não substitui advogado nem consultor**.
 
+## 📲 Instalar no celular e no computador
+
+O Giro é um **PWA** (Progressive Web App): instala direto pelo navegador, ganha ícone próprio, abre em tela cheia e **funciona sem internet**. Depois de publicado, o endereço é:
+
+**https://cabousb.github.io/hello-world/**
+
+| Aparelho | Como instalar |
+|---|---|
+| **Android** (Chrome) | Abra o link → toque em **⬇ Instalar app** no topo (ou menu ⋮ → *Instalar app*). |
+| **iPhone / iPad** (Safari) | Abra o link no **Safari** → **Compartilhar** (□↑) → **Adicionar à Tela de Início**. |
+| **Windows / Mac / Linux** (Chrome ou Edge) | Abra o link → clique em **⬇ Instalar app** ou no ícone de instalar na barra de endereço. |
+
+Os dados ficam salvos **em cada aparelho**, separadamente. Para levar os dados de um aparelho para outro, use **Backup → Exportar** em um e **Importar** no outro.
+
+### Publicar (uma vez só)
+1. Faça o merge desta branch na `master`.
+2. No GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Pronto. A cada push na `master`, o workflow `.github/workflows/deploy.yml` testa, compila e publica sozinho.
+
 ## Como rodar
 
 ```bash
@@ -32,4 +51,4 @@ src/pages/     telas
 src/components componentes visuais
 ```
 
-Stack: React + TypeScript + Vite, Tailwind CSS, Recharts, Dexie, Vitest.
+Stack: React + TypeScript + Vite, Tailwind CSS, Recharts, Dexie, Vitest, vite-plugin-pwa (Workbox).

@@ -9,6 +9,7 @@ import Insights from './pages/Insights';
 import Pendencias from './pages/Pendencias';
 import GuiaJuridico from './pages/GuiaJuridico';
 import Backup from './pages/Backup';
+import { AvisoPwa, InstalarApp, pedirArmazenamentoPersistente } from './components/Pwa';
 
 const MENU = [
   { to: '/', nome: 'Início' },
@@ -23,10 +24,10 @@ const MENU = [
 function App() {
   return (
     <HashRouter>
-      <header className="bg-emerald-700 text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+      <header className="bg-emerald-700 text-white" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2 md:py-3">
           <div className="text-lg font-bold">💸 Giro</div>
-          <nav className="flex flex-wrap gap-1 text-sm">
+          <nav className="order-last -mx-1 flex w-full gap-1 overflow-x-auto whitespace-nowrap text-sm md:order-none md:mx-0 md:w-auto md:flex-wrap">
             {MENU.map((m) => (
               <NavLink key={m.to} to={m.to} end
                 className={({ isActive }) => `rounded px-2 py-1 ${isActive ? 'bg-emerald-900' : 'hover:bg-emerald-600'}`}>
@@ -34,6 +35,7 @@ function App() {
               </NavLink>
             ))}
           </nav>
+          <InstalarApp />
         </div>
       </header>
       <main className="mx-auto max-w-6xl p-4">
@@ -47,9 +49,12 @@ function App() {
           <Route path="/backup" element={<Backup />} />
         </Routes>
       </main>
+      <AvisoPwa />
     </HashRouter>
   );
 }
+
+pedirArmazenamentoPersistente();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
