@@ -1,15 +1,17 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import ReactDOM from 'react-dom/client';
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom';
 import './index.css';
-import Dashboard from './pages/Dashboard';
-import Lancamentos from './pages/Lancamentos';
-import Dividas from './pages/Dividas';
-import Insights from './pages/Insights';
-import Pendencias from './pages/Pendencias';
-import GuiaJuridico from './pages/GuiaJuridico';
-import Backup from './pages/Backup';
 import { AvisoPwa, InstalarApp, pedirArmazenamentoPersistente } from './components/Pwa';
+
+// Cada página vira um arquivo separado, baixado só quando é aberta.
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Lancamentos = lazy(() => import('./pages/Lancamentos'));
+const Dividas = lazy(() => import('./pages/Dividas'));
+const Insights = lazy(() => import('./pages/Insights'));
+const Pendencias = lazy(() => import('./pages/Pendencias'));
+const GuiaJuridico = lazy(() => import('./pages/GuiaJuridico'));
+const Backup = lazy(() => import('./pages/Backup'));
 
 const MENU = [
   { to: '/', nome: 'Início' },
@@ -39,15 +41,17 @@ function App() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl p-4">
-        <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/lancamentos" element={<Lancamentos />} />
-          <Route path="/dividas" element={<Dividas />} />
-          <Route path="/insights" element={<Insights />} />
-          <Route path="/pendencias" element={<Pendencias />} />
-          <Route path="/juridico" element={<GuiaJuridico />} />
-          <Route path="/backup" element={<Backup />} />
-        </Routes>
+        <Suspense fallback={<p className="text-slate-500">Carregando…</p>}>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/lancamentos" element={<Lancamentos />} />
+            <Route path="/dividas" element={<Dividas />} />
+            <Route path="/insights" element={<Insights />} />
+            <Route path="/pendencias" element={<Pendencias />} />
+            <Route path="/juridico" element={<GuiaJuridico />} />
+            <Route path="/backup" element={<Backup />} />
+          </Routes>
+        </Suspense>
       </main>
       <AvisoPwa />
     </HashRouter>
