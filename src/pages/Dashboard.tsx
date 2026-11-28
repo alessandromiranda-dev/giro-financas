@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Landmark, PiggyBank, Plus, Sparkles, Target, Wallet } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, GraduationCap, Landmark, Lock, PiggyBank, Plus, Sparkles, Target, Wallet } from 'lucide-react';
 import { useInsights } from '../hooks';
 import { brl, categoriasAcimaDaMedia, gastosPorCategoria, historico, rotuloMes } from '../domain/fluxo';
 import { analisarPendencia } from '../domain/pendencias';
 import { ordenarDividas } from '../domain/dividas';
 import { analisarMeta, ordenarMetas } from '../domain/metas';
+import { nivelAtual } from '../domain/trilha';
+import { NIVEIS } from '../content/trilha';
 import type { Insight } from '../domain/sobras';
 import { InsightCard, Secao } from '../components/ui';
 import { IconeCategoria, nomeCurto, visualCategoria } from '../components/categorias';
@@ -16,7 +18,7 @@ import { LinhaLancamento } from '../components/LinhaLancamento';
 const MAX_DICAS = 3;
 
 export default function Dashboard() {
-  const { lancamentos, dividas, pendencias, config, metas, hoje, mes, resumo, despesaMedia, insights, carregando } = useInsights();
+  const { lancamentos, dividas, pendencias, config, metas, hoje, mes, resumo, despesaMedia, insights, carregando, trilha } = useInsights();
   const abrir = useAbrirLancamento();
   const [todasDicas, setTodasDicas] = useState(false);
 
@@ -97,6 +99,8 @@ export default function Dashboard() {
           <div className="mt-1 text-xs text-slate-500">{Math.round(progressoReserva * 100)}% da meta</div>
         </Link>
       </div>
+
+      <TrilhaResumo trilha={trilha} />
 
       {dicas.length > 0 && (
         <Secao titulo="O que fazer agora" icone={Sparkles}>
@@ -198,6 +202,28 @@ export default function Dashboard() {
         </ul>
       </Secao>
     </div>
+  );
+}
+
+function TrilhaResumo({ trilha }: { trilha: ReturnType<typeof useInsights>['trilha'] }) {
+  const atual = nivelAtual(trilha);
+  const proximo = trilha.find((n) => !n.liberado);
+  const falta = proximo?.requisitos.find((r) => !r.ok);
+  return (
+    <Link to="/investir" className="card group flex items-center gap-4 transition hover:border-emerald-200">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><GraduationCap size={22} /></span>
+      <div className="min-w-0 flex-1">
+        <div className="text-xs font-medium text-slate-500">Trilha de investimentos · nível {atual} de 4</div>
+        <div className="truncate font-semibold text-slate-800">{NIVEIS[atual - 1].titulo}</div>
+        {proximo && falta && (
+          <div className="flex items-center gap-1 truncate text-xs text-slate-500"><Lock size={11} className="shrink-0" /> Próximo: {falta.texto.charAt(0).toLowerCase() + falta.texto.slice(1)}</div>
+        )}
+      </div>
+      <div className="hidden shrink-0 gap-1 sm:flex">
+        {trilha.map((n) => <span key={n.id} className={`h-2 w-6 rounded-full ${n.liberado ? 'bg-emerald-500' : 'bg-slate-200'}`} />)}
+      </div>
+      <ArrowRight size={16} className="shrink-0 text-slate-300 transition group-hover:text-emerald-600" />
+    </Link>
   );
 }
 

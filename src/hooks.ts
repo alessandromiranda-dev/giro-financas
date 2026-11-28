@@ -3,6 +3,7 @@ import { CONFIG_PADRAO, db } from './db/db';
 import { despesaMediaMensal, mesDe, resumoDoMes } from './domain/fluxo';
 import { LIMITE_JUROS_CARO, recomendarSobra } from './domain/sobras';
 import { dicaMetas } from './domain/metas';
+import { avaliarTrilha } from './domain/trilha';
 import { hojeISO } from './domain/pendencias';
 
 /** Carrega todos os dados do banco local e recalcula quando algo muda. */
@@ -31,12 +32,16 @@ export function useInsights() {
     mesesReserva: dados.config.mesesReserva,
     dividas: dados.dividas,
   });
-  const dica = dicaMetas({
-    metas: dados.metas,
-    sobraMensal: resumo.sobra,
-    temDividaCara: dados.dividas.some((d) => d.saldo > 0 && d.jurosMensal > LIMITE_JUROS_CARO),
-    hoje,
-  });
+  const temDividaCara = dados.dividas.some((d) => d.saldo > 0 && d.jurosMensal > LIMITE_JUROS_CARO);
+  const dica = dicaMetas({ metas: dados.metas, sobraMensal: resumo.sobra, temDividaCara, hoje });
   if (dica) insights.push(dica);
-  return { ...dados, hoje, mes, resumo, despesaMedia, insights };
+  const metaReserva = despesaMedia * dados.config.mesesReserva;
+  const trilha = avaliarTrilha({
+    reservaAtual: dados.config.reservaAtual,
+    metaReserva,
+    temDividaCara,
+    sobraMensal: resumo.sobra,
+    quizzes: dados.config.quizzes ?? [],
+  });
+  return { ...dados, hoje, mes, resumo, despesaMedia, insights, temDividaCara, metaReserva, trilha };
 }
