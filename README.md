@@ -27,10 +27,9 @@ O Giro é um **PWA** (Progressive Web App): instala direto pelo navegador, ganha
 
 Os dados ficam salvos **em cada aparelho**, separadamente. Para levar os dados de um aparelho para outro, use **Backup → Exportar** em um e **Importar** no outro.
 
-### Publicar (uma vez só)
-1. Faça o merge desta branch na `master`.
-2. No GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Pronto. A cada push na `master`, o workflow `.github/workflows/deploy.yml` testa, compila e publica sozinho.
+### Publicação
+A cada push na `master`, o workflow `.github/workflows/deploy.yml` testa, compila e grava o site na branch `gh-pages`, que o GitHub Pages publica automaticamente.
+Se o site não abrir, confira em **Settings → Pages** se a fonte é **Deploy from a branch → `gh-pages` / root**.
 
 ## Como rodar
 
