@@ -47,28 +47,28 @@ export default function Dashboard() {
   return (
     <div className="space-y-4 md:space-y-6">
       {/* Destaque do mês */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 to-emerald-800 p-5 text-white shadow-lg shadow-emerald-900/10 md:p-7">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#059669] to-[#065f46] p-5 text-white shadow-lg shadow-black/10 md:p-7">
         <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
         <div className="pointer-events-none absolute -bottom-16 right-16 h-40 w-40 rounded-full bg-white/5" />
         <div className="relative">
-          <div className="text-sm font-medium text-emerald-100">Sobra de {rotuloMes(mes, false)}</div>
+          <div className="text-sm font-medium text-white/80">Sobra de {rotuloMes(mes, false)}</div>
           <div className="mt-1 text-4xl font-bold tabular-nums tracking-tight md:text-5xl">{brl(resumo.sobra)}</div>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-white/10 p-3">
-              <div className="flex items-center gap-1.5 text-xs text-emerald-100"><ArrowUpRight size={14} /> Entrou</div>
+              <div className="flex items-center gap-1.5 text-xs text-white/80"><ArrowUpRight size={14} /> Entrou</div>
               <div className="mt-0.5 font-semibold tabular-nums md:text-lg">{brl(resumo.receitas)}</div>
             </div>
             <div className="rounded-2xl bg-white/10 p-3">
-              <div className="flex items-center gap-1.5 text-xs text-emerald-100"><ArrowDownRight size={14} /> Saiu</div>
+              <div className="flex items-center gap-1.5 text-xs text-white/80"><ArrowDownRight size={14} /> Saiu</div>
               <div className="mt-0.5 font-semibold tabular-nums md:text-lg">{brl(resumo.despesas)}</div>
             </div>
           </div>
           {resumo.receitas > 0 && (
             <div className="mt-4">
               <div className="h-2 overflow-hidden rounded-full bg-white/20">
-                <div className={`h-full rounded-full ${usoDaReceita >= 1 ? 'bg-red-300' : 'bg-white'}`} style={{ width: `${usoDaReceita * 100}%` }} />
+                <div className={`h-full rounded-full ${usoDaReceita >= 1 ? 'bg-[#fca5a5]' : 'bg-white'}`} style={{ width: `${usoDaReceita * 100}%` }} />
               </div>
-              <div className="mt-1.5 text-xs text-emerald-100">Você gastou {Math.round((resumo.despesas / resumo.receitas) * 100)}% do que entrou</div>
+              <div className="mt-1.5 text-xs text-white/80">Você gastou {Math.round((resumo.despesas / resumo.receitas) * 100)}% do que entrou</div>
             </div>
           )}
         </div>
@@ -151,9 +151,10 @@ export default function Dashboard() {
               <BarChart data={hist} barGap={4} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
                 <XAxis dataKey="nome" fontSize={12} tickLine={false} axisLine={false} stroke="#94a3b8" />
                 <Tooltip
-                  cursor={{ fill: '#f1f5f9' }}
+                  cursor={{ fill: 'rgb(var(--c-slate-100))' }}
                   formatter={(v) => brl(Number(v))}
-                  contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }}
+                  contentStyle={{ borderRadius: 12, border: '1px solid rgb(var(--c-slate-200))', background: 'rgb(var(--superficie))', color: 'rgb(var(--c-slate-800))', fontSize: 12 }}
+                  labelStyle={{ color: 'rgb(var(--c-slate-500))' }}
                 />
                 <Bar dataKey="receitas" name="Entrou" fill="#10b981" radius={[6, 6, 0, 0]} maxBarSize={18} />
                 <Bar dataKey="despesas" name="Saiu" fill="#fb7185" radius={[6, 6, 0, 0]} maxBarSize={18} />
@@ -180,10 +181,10 @@ function BoasVindas({ onComecar }: { onComecar: () => void }) {
   ];
   return (
     <div className="space-y-4">
-      <section className="rounded-3xl bg-gradient-to-br from-emerald-600 to-emerald-800 p-6 text-white md:p-8">
+      <section className="rounded-3xl bg-gradient-to-br from-[#059669] to-[#065f46] p-6 text-white md:p-8">
         <h2 className="text-2xl font-bold md:text-3xl">Bem-vindo ao Giro 👋</h2>
-        <p className="mt-2 max-w-md text-emerald-100">Organize seu dinheiro em poucos minutos. Tudo fica salvo só neste aparelho.</p>
-        <button onClick={onComecar} className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-emerald-800 shadow-sm transition active:scale-[.98]">
+        <p className="mt-2 max-w-md text-white/80">Organize seu dinheiro em poucos minutos. Tudo fica salvo só neste aparelho.</p>
+        <button onClick={onComecar} className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-[#065f46] shadow-sm transition active:scale-[.98]">
           <Plus size={18} /> Adicionar primeiro lançamento
         </button>
       </section>

@@ -4,7 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Controle seu dinheiro, priorize dívidas e acompanhe pendências no SPC/Serasa." />
-    <meta name="theme-color" content="#047857" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // aplica o modo escuro antes de a página aparecer (evita piscar branco)
+      try {
+        var t = localStorage.getItem('giro-tema');
+        var escuro = t === 'escuro' || (t !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (escuro) {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#131c2e');
+        }
+      } catch (e) {}
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

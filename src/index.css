@@ -8,22 +8,22 @@
 }
 
 @layer components {
-  .card { @apply rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm md:p-5; }
+  .card { @apply rounded-2xl border border-slate-200/70 bg-superficie p-4 shadow-sm md:p-5; }
   /* text-base no celular evita o zoom automático do iPhone ao tocar no campo */
   .input {
-    @apply h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-base text-slate-800 outline-none transition
+    @apply h-11 w-full rounded-xl border border-slate-300 bg-superficie px-3 text-base text-slate-800 outline-none transition
       placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 md:text-sm;
   }
   .btn {
     @apply inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white
-      shadow-sm transition hover:bg-emerald-700 active:scale-[.98] disabled:opacity-50;
+      shadow-sm transition hover:bg-[#047857] active:scale-[.98] disabled:opacity-50;
   }
   .btn-sec {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-superficie px-4 text-sm font-medium
       text-slate-700 transition hover:bg-slate-50 active:scale-[.98];
   }
   .btn-perigo {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 text-sm font-medium
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-superficie px-4 text-sm font-medium
       text-red-600 transition hover:bg-red-50 active:scale-[.98];
   }
   .label { @apply mb-1.5 block text-xs font-medium text-slate-500; }

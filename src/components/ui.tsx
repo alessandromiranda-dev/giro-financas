@@ -100,7 +100,7 @@ export function Segmentado<T extends string>({ opcoes, valor, onMudar, cheio = f
           type="button"
           onClick={() => onMudar(o.valor)}
           className={`flex-1 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-            valor === o.valor ? `bg-white shadow-sm ${o.ativo ?? 'text-slate-900'}` : 'text-slate-500 hover:text-slate-700'
+            valor === o.valor ? `bg-superficie shadow-sm dark:bg-slate-200 ${o.ativo ?? 'text-slate-900'}` : 'text-slate-500 hover:text-slate-700'
           }`}
         >
           {o.rotulo}
@@ -142,8 +142,8 @@ export function Painel({ aberto, onFechar, titulo, children }: { aberto: boolean
   if (!aberto) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6" role="dialog" aria-modal="true" aria-label={titulo}>
-      <div className="absolute inset-0 animate-surgir bg-slate-900/40 backdrop-blur-[2px]" onClick={onFechar} />
-      <div className="relative max-h-[92dvh] w-full animate-subir overflow-y-auto rounded-t-3xl bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl md:max-w-lg md:rounded-3xl md:pb-6 md:pt-5">
+      <div className="absolute inset-0 animate-surgir bg-black/40 backdrop-blur-[2px] dark:bg-black/60" onClick={onFechar} />
+      <div className="relative max-h-[92dvh] w-full animate-subir overflow-y-auto rounded-t-3xl bg-superficie px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl md:max-w-lg md:rounded-3xl md:pb-6 md:pt-5">
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 md:hidden" />
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-slate-900">{titulo}</h2>
