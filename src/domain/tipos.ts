@@ -54,6 +54,10 @@ export interface Configuracao {
   reservaAtual: number;
   /** quantos meses de despesa a reserva deve cobrir */
   mesesReserva: number;
+  /** tipo de trabalho, define a sugestão de meses de reserva */
+  perfil?: 'clt' | 'autonomo' | 'servidor';
+  /** níveis da trilha de investimentos com o quiz aprovado */
+  quizzes?: number[];
 }
 
 export const CATEGORIAS_DESPESA = [

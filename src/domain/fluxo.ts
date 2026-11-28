@@ -106,3 +106,10 @@ export function somarMeses(mes: string, n: number): string {
   const d = new Date(ano, m - 1 + n, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
+
+/** Média de receita mensal considerando apenas meses que tiveram algum lançamento. */
+export function receitaMediaMensal(lancamentos: Lancamento[], mesRef: string, n = 6): number {
+  const meses = historico(lancamentos, mesRef, n).filter((r) => r.receitas > 0 || r.despesas > 0);
+  if (meses.length === 0) return 0;
+  return meses.reduce((s, r) => s + r.receitas, 0) / meses.length;
+}
