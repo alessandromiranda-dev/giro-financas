@@ -78,7 +78,7 @@ function Anel({ progresso }: { progresso: number }) {
   return (
     <div className="relative h-24 w-24 shrink-0">
       <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90">
-        <circle cx="40" cy="40" r={r} fill="none" stroke="#e2e8f0" strokeWidth="8" />
+        <circle cx="40" cy="40" r={r} fill="none" strokeWidth="8" className="stroke-slate-200" />
         <circle cx="40" cy="40" r={r} fill="none" stroke="#10b981" strokeWidth="8" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - progresso)} className="transition-all duration-500" />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center text-lg font-bold text-slate-800">{Math.round(progresso * 100)}%</div>

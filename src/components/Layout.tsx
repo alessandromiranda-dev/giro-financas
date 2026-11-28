@@ -6,6 +6,7 @@ import {
 import { InstalarApp } from './Pwa';
 import { Painel } from './ui';
 import { useAbrirLancamento } from './NovoLancamento';
+import { SeletorTema } from './Tema';
 
 interface Item { to: string; nome: string; descricao: string; icone: LucideIcon }
 
@@ -36,7 +37,7 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh">
       {/* Menu lateral (computador) */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200/70 bg-white px-4 py-5 md:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200/70 bg-superficie px-4 py-5 md:flex">
         <div className="mb-6 flex items-center gap-2.5 px-2">
           <img src={logo} alt="" className="h-9 w-9 rounded-xl" />
           <div>
@@ -64,14 +65,20 @@ export function Layout({ children }: { children: ReactNode }) {
             </NavLink>
           ))}
         </nav>
-        <p className="mt-auto px-2 text-xs leading-relaxed text-slate-400">
-          Seus dados ficam só neste aparelho. Faça backup de vez em quando.
-        </p>
+        <div className="mt-auto space-y-3">
+          <div>
+            <div className="mb-1.5 px-1 text-xs font-medium text-slate-500">Aparência</div>
+            <SeletorTema />
+          </div>
+          <p className="px-2 text-xs leading-relaxed text-slate-400">
+            Seus dados ficam só neste aparelho. Faça backup de vez em quando.
+          </p>
+        </div>
       </aside>
 
       <div className="md:pl-64">
         {/* Barra do topo */}
-        <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-white/85 backdrop-blur" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+        <header className="sticky top-0 z-20 border-b border-slate-200/70 bg-superficie/85 backdrop-blur" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
           <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4 md:h-16 md:px-8">
             <img src={logo} alt="" className="h-8 w-8 rounded-lg md:hidden" />
             <div className="min-w-0">
@@ -89,7 +96,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
       {/* Barra de abas (celular) */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/70 bg-white/95 backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/70 bg-superficie/95 backdrop-blur md:hidden"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div className="grid h-16 grid-cols-5">
@@ -129,6 +136,10 @@ export function Layout({ children }: { children: ReactNode }) {
               <span className="text-xs leading-snug text-slate-500">{descricao}</span>
             </button>
           ))}
+        </div>
+        <div className="mt-5">
+          <div className="label">Aparência</div>
+          <SeletorTema />
         </div>
       </Painel>
     </div>

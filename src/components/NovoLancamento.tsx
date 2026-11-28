@@ -85,17 +85,16 @@ function Formulario({ inicial, onPronto }: { inicial: Lancamento; onPronto: () =
         <span className="label">Valor</span>
         <span className={`flex items-baseline justify-center gap-2 ${receita ? 'text-emerald-700' : 'text-red-600'}`}>
           <span className="text-xl font-semibold">R$</span>
-          {/* o texto invisível define a largura; o campo fica por cima, do mesmo tamanho */}
-          <span className="inline-grid text-3xl font-bold tabular-nums">
-            <span className="invisible col-start-1 row-start-1 whitespace-pre px-0.5">{valorTexto || '0,00'}</span>
+          {/* o texto invisível define a largura; o campo fica posicionado por cima */}
+          <span className="relative inline-block text-3xl font-bold tabular-nums">
+            <span className="invisible whitespace-pre px-0.5" aria-hidden="true">{valorTexto || '0,00'}</span>
             <input
               autoFocus
-              size={1}
               inputMode="decimal"
               placeholder="0,00"
               value={valorTexto}
               onChange={(e) => { setValorTexto(e.target.value); setErro(''); }}
-              className="col-start-1 row-start-1 w-full min-w-0 bg-transparent text-center outline-none placeholder:text-slate-300"
+              className="absolute inset-0 w-full bg-transparent text-center outline-none placeholder:text-slate-300"
               aria-label="Valor em reais"
             />
           </span>
