@@ -6,11 +6,14 @@ import { hojeISO } from './domain/pendencias';
 
 /** Carrega todos os dados do banco local e recalcula quando algo muda. */
 export function useDados() {
-  const lancamentos = useLiveQuery(() => db.lancamentos.orderBy('data').reverse().toArray(), []) ?? [];
+  const lidos = useLiveQuery(() => db.lancamentos.orderBy('data').reverse().toArray(), []);
+  const lancamentos = lidos ?? [];
   const dividas = useLiveQuery(() => db.dividas.toArray(), []) ?? [];
   const pendencias = useLiveQuery(() => db.pendencias.toArray(), []) ?? [];
   const config = useLiveQuery(() => db.config.get(1), []) ?? CONFIG_PADRAO;
-  return { lancamentos, dividas, pendencias, config };
+  /** true enquanto o banco ainda não respondeu (evita mostrar "vazio" por um instante) */
+  const carregando = lidos === undefined;
+  return { lancamentos, dividas, pendencias, config, carregando };
 }
 
 export function useInsights() {

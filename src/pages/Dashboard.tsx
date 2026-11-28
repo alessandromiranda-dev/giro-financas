@@ -1,85 +1,202 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Landmark, PiggyBank, Plus, Sparkles, Wallet } from 'lucide-react';
 import { useInsights } from '../hooks';
-import { brl, categoriasAcimaDaMedia, gastosPorCategoria, historico } from '../domain/fluxo';
+import { brl, categoriasAcimaDaMedia, gastosPorCategoria, historico, rotuloMes } from '../domain/fluxo';
 import { analisarPendencia } from '../domain/pendencias';
 import { ordenarDividas } from '../domain/dividas';
-import { InsightCard, Secao, Stat } from '../components/ui';
+import type { Insight } from '../domain/sobras';
+import { InsightCard, Secao } from '../components/ui';
+import { IconeCategoria, nomeCurto, visualCategoria } from '../components/categorias';
+import { useAbrirLancamento } from '../components/NovoLancamento';
+import { LinhaLancamento } from '../components/LinhaLancamento';
 
-const CORES = ['#059669', '#0284c7', '#d97706', '#dc2626', '#7c3aed', '#db2777', '#0d9488', '#65a30d', '#475569', '#ea580c', '#4f46e5'];
+const MAX_DICAS = 3;
 
 export default function Dashboard() {
-  const { lancamentos, dividas, pendencias, mes, resumo, insights } = useInsights();
-  const hist = historico(lancamentos, mes).map((r) => ({ ...r, nome: r.mes.slice(5) + '/' + r.mes.slice(2, 4) }));
+  const { lancamentos, dividas, pendencias, config, mes, resumo, despesaMedia, insights, carregando } = useInsights();
+  const abrir = useAbrirLancamento();
+  const [todasDicas, setTodasDicas] = useState(false);
+
+  const hist = historico(lancamentos, mes).map((r) => ({ ...r, nome: rotuloMes(r.mes, false).slice(0, 3) }));
   const categorias = gastosPorCategoria(lancamentos, mes);
-  const acima = categoriasAcimaDaMedia(lancamentos, mes);
   const totalDividas = dividas.reduce((s, d) => s + d.saldo, 0);
-  const reconsultar = pendencias.filter((p) => analisarPendencia(p).precisaReconsultar);
-  const vencidas = pendencias.filter((p) => analisarPendencia(p).prazoVencido);
   const primeira = ordenarDividas(dividas, 'avalanche')[0];
+  const metaReserva = despesaMedia * config.mesesReserva;
+  const progressoReserva = metaReserva > 0 ? Math.min(config.reservaAtual / metaReserva, 1) : 0;
+  const usoDaReceita = resumo.receitas > 0 ? Math.min(resumo.despesas / resumo.receitas, 1) : 0;
+
+  const dicas: Insight[] = [
+    ...insights,
+    ...(primeira ? [{ nivel: 'info' as const, titulo: `Próxima dívida a atacar: ${primeira.credor}`, texto: `Saldo de ${brl(primeira.saldo)} a ${primeira.jurosMensal.toLocaleString('pt-BR')}% ao mês. Veja a ordem completa em Dívidas.` }] : []),
+    ...categoriasAcimaDaMedia(lancamentos, mes).map((a) => ({ nivel: 'alerta' as const, titulo: `Gasto alto em ${nomeCurto(a.categoria)}`, texto: `${brl(a.atual)} este mês, contra uma média de ${brl(a.media)} nos meses anteriores.` })),
+    ...(() => {
+      const vencidas = pendencias.filter((p) => analisarPendencia(p).prazoVencido).length;
+      const reconsultar = pendencias.filter((p) => analisarPendencia(p).precisaReconsultar).length;
+      return [
+        ...(vencidas ? [{ nivel: 'acao' as const, titulo: `${vencidas} pendência(s) passaram dos 5 anos`, texto: 'Você pode pedir a exclusão do registro. Veja em SPC/Serasa.' }] : []),
+        ...(reconsultar ? [{ nivel: 'info' as const, titulo: 'Hora de reconsultar seu CPF', texto: `${reconsultar} pendência(s) sem consulta há mais de 30 dias.` }] : []),
+      ];
+    })(),
+  ];
+
+  if (carregando) return null;
+  if (lancamentos.length === 0) return <BoasVindas onComecar={() => abrir()} />;
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat titulo="Receitas do mês" valor={brl(resumo.receitas)} cor="text-emerald-600" />
-        <Stat titulo="Despesas do mês" valor={brl(resumo.despesas)} cor="text-red-600" />
-        <Stat titulo="Sobra" valor={brl(resumo.sobra)} cor={resumo.sobra >= 0 ? 'text-emerald-700' : 'text-red-700'} />
-        <Stat titulo="Total em dívidas" valor={brl(totalDividas)} />
+    <div className="space-y-4 md:space-y-6">
+      {/* Destaque do mês */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 to-emerald-800 p-5 text-white shadow-lg shadow-emerald-900/10 md:p-7">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10" />
+        <div className="pointer-events-none absolute -bottom-16 right-16 h-40 w-40 rounded-full bg-white/5" />
+        <div className="relative">
+          <div className="text-sm font-medium text-emerald-100">Sobra de {rotuloMes(mes, false)}</div>
+          <div className="mt-1 text-4xl font-bold tabular-nums tracking-tight md:text-5xl">{brl(resumo.sobra)}</div>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-white/10 p-3">
+              <div className="flex items-center gap-1.5 text-xs text-emerald-100"><ArrowUpRight size={14} /> Entrou</div>
+              <div className="mt-0.5 font-semibold tabular-nums md:text-lg">{brl(resumo.receitas)}</div>
+            </div>
+            <div className="rounded-2xl bg-white/10 p-3">
+              <div className="flex items-center gap-1.5 text-xs text-emerald-100"><ArrowDownRight size={14} /> Saiu</div>
+              <div className="mt-0.5 font-semibold tabular-nums md:text-lg">{brl(resumo.despesas)}</div>
+            </div>
+          </div>
+          {resumo.receitas > 0 && (
+            <div className="mt-4">
+              <div className="h-2 overflow-hidden rounded-full bg-white/20">
+                <div className={`h-full rounded-full ${usoDaReceita >= 1 ? 'bg-red-300' : 'bg-white'}`} style={{ width: `${usoDaReceita * 100}%` }} />
+              </div>
+              <div className="mt-1.5 text-xs text-emerald-100">Você gastou {Math.round((resumo.despesas / resumo.receitas) * 100)}% do que entrou</div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Atalhos: dívidas e reserva */}
+      <div className="grid grid-cols-2 gap-3 md:gap-4">
+        <Link to="/dividas" className="card group transition hover:border-emerald-200">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span className="flex items-center gap-1.5"><Landmark size={14} /> Dívidas</span>
+            <ArrowRight size={14} className="text-slate-300 transition group-hover:text-emerald-600" />
+          </div>
+          <div className="mt-1 text-lg font-semibold tabular-nums text-slate-800 md:text-xl">{brl(totalDividas)}</div>
+          <div className="mt-0.5 text-xs text-slate-500">{dividas.length ? `${dividas.length} em aberto` : 'Nenhuma dívida 🎉'}</div>
+        </Link>
+        <Link to="/insights" className="card group transition hover:border-emerald-200">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span className="flex items-center gap-1.5"><PiggyBank size={14} /> Reserva</span>
+            <ArrowRight size={14} className="text-slate-300 transition group-hover:text-emerald-600" />
+          </div>
+          <div className="mt-1 text-lg font-semibold tabular-nums text-slate-800 md:text-xl">{brl(config.reservaAtual)}</div>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+            <div className="h-full rounded-full bg-emerald-500" style={{ width: `${progressoReserva * 100}%` }} />
+          </div>
+          <div className="mt-1 text-xs text-slate-500">{Math.round(progressoReserva * 100)}% da meta</div>
+        </Link>
       </div>
 
-      <Secao titulo="O que fazer agora">
-        {insights.map((i, k) => <InsightCard key={k} insight={i} />)}
-        {primeira && (
-          <InsightCard insight={{ nivel: 'info', titulo: `Próxima dívida a atacar: ${primeira.credor}`, texto: `Saldo de ${brl(primeira.saldo)} a ${primeira.jurosMensal}% a.m. Veja a ordem completa em Dívidas.` }} />
-        )}
-        {acima.map((a) => (
-          <InsightCard key={a.categoria} insight={{ nivel: 'alerta', titulo: `Gasto alto em ${a.categoria}`, texto: `${brl(a.atual)} este mês contra uma média de ${brl(a.media)} nos meses anteriores.` }} />
-        ))}
-        {vencidas.length > 0 && (
-          <InsightCard insight={{ nivel: 'acao', titulo: `${vencidas.length} pendência(s) passaram dos 5 anos`, texto: 'Você pode pedir a exclusão do registro. Veja em Pendências.' }} />
-        )}
-        {reconsultar.length > 0 && (
-          <InsightCard insight={{ nivel: 'info', titulo: 'Hora de reconsultar seu CPF', texto: `${reconsultar.length} pendência(s) sem consulta há mais de 30 dias.` }} />
-        )}
-        {lancamentos.length === 0 && (
-          <p className="text-sm text-slate-600">
-            Comece cadastrando suas receitas e despesas em <Link className="text-emerald-700 underline" to="/lancamentos">Lançamentos</Link>.
-          </p>
-        )}
-      </Secao>
+      {dicas.length > 0 && (
+        <Secao titulo="O que fazer agora" icone={Sparkles}>
+          <div className="space-y-2">
+            {(todasDicas ? dicas : dicas.slice(0, MAX_DICAS)).map((i, k) => <InsightCard key={k} insight={i} />)}
+          </div>
+          {dicas.length > MAX_DICAS && (
+            <button className="link text-sm" onClick={() => setTodasDicas((v) => !v)}>
+              {todasDicas ? 'Mostrar menos' : `Ver mais ${dicas.length - MAX_DICAS} dica(s)`}
+            </button>
+          )}
+        </Secao>
+      )}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Secao titulo="Últimos 6 meses">
-          <div className="h-64">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-6">
+        <Secao titulo="Para onde foi o dinheiro">
+          {categorias.length === 0 ? (
+            <p className="text-sm text-slate-500">Nenhuma despesa em {rotuloMes(mes, false)}.</p>
+          ) : (
+            <ul className="space-y-3">
+              {categorias.slice(0, 6).map(({ categoria, valor }) => {
+                const pct = resumo.despesas > 0 ? valor / resumo.despesas : 0;
+                return (
+                  <li key={categoria} className="flex items-center gap-3">
+                    <IconeCategoria categoria={categoria} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2 text-sm">
+                        <span className="truncate font-medium text-slate-700">{nomeCurto(categoria)}</span>
+                        <span className="shrink-0 tabular-nums text-slate-800">{brl(valor)}</span>
+                      </div>
+                      <div className="mt-1.5 flex items-center gap-2">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                          <div className="h-full rounded-full" style={{ width: `${pct * 100}%`, backgroundColor: visualCategoria(categoria).cor }} />
+                        </div>
+                        <span className="w-9 text-right text-xs tabular-nums text-slate-400">{Math.round(pct * 100)}%</span>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Secao>
+
+        <Secao titulo="Últimos 6 meses" extra={
+          <div className="flex gap-3 text-xs text-slate-500">
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" />Entrou</span>
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-rose-400" />Saiu</span>
+          </div>
+        }>
+          <div className="h-56">
             <ResponsiveContainer>
-              <BarChart data={hist}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="nome" fontSize={12} />
-                <YAxis fontSize={12} />
-                <Tooltip formatter={(v) => brl(Number(v))} />
-                <Legend />
-                <Bar dataKey="receitas" name="Receitas" fill="#059669" />
-                <Bar dataKey="despesas" name="Despesas" fill="#dc2626" />
+              <BarChart data={hist} barGap={4} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
+                <XAxis dataKey="nome" fontSize={12} tickLine={false} axisLine={false} stroke="#94a3b8" />
+                <Tooltip
+                  cursor={{ fill: '#f1f5f9' }}
+                  formatter={(v) => brl(Number(v))}
+                  contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', fontSize: 12 }}
+                />
+                <Bar dataKey="receitas" name="Entrou" fill="#10b981" radius={[6, 6, 0, 0]} maxBarSize={18} />
+                <Bar dataKey="despesas" name="Saiu" fill="#fb7185" radius={[6, 6, 0, 0]} maxBarSize={18} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </Secao>
-        <Secao titulo="Despesas por categoria (mês)">
-          {categorias.length === 0 ? (
-            <p className="text-sm text-slate-500">Sem despesas neste mês.</p>
-          ) : (
-            <div className="h-64">
-              <ResponsiveContainer>
-                <PieChart>
-                  <Pie data={categorias} dataKey="valor" nameKey="categoria" outerRadius={90} label={(e) => String(e.name)}>
-                    {categorias.map((_, i) => <Cell key={i} fill={CORES[i % CORES.length]} />)}
-                  </Pie>
-                  <Tooltip formatter={(v) => brl(Number(v))} />
-                </PieChart>
-              </ResponsiveContainer>
+      </div>
+
+      <Secao titulo="Últimos lançamentos" extra={<Link to="/lancamentos" className="link text-sm">Ver todos</Link>}>
+        <ul className="-mx-2 divide-y divide-slate-100">
+          {lancamentos.slice(0, 5).map((l) => <LinhaLancamento key={l.id} lancamento={l} mostrarData />)}
+        </ul>
+      </Secao>
+    </div>
+  );
+}
+
+function BoasVindas({ onComecar }: { onComecar: () => void }) {
+  const passos = [
+    { icone: Wallet, titulo: 'Registre o que entra e sai', texto: 'Salário, aluguel, mercado… Marque o que repete todo mês.' },
+    { icone: Landmark, titulo: 'Cadastre suas dívidas', texto: 'O Giro mostra qual pagar primeiro e quando você fica livre.' },
+    { icone: PiggyBank, titulo: 'Veja onde pôr a sobra', texto: 'Quitar dívida cara, montar reserva ou investir.' },
+  ];
+  return (
+    <div className="space-y-4">
+      <section className="rounded-3xl bg-gradient-to-br from-emerald-600 to-emerald-800 p-6 text-white md:p-8">
+        <h2 className="text-2xl font-bold md:text-3xl">Bem-vindo ao Giro 👋</h2>
+        <p className="mt-2 max-w-md text-emerald-100">Organize seu dinheiro em poucos minutos. Tudo fica salvo só neste aparelho.</p>
+        <button onClick={onComecar} className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-emerald-800 shadow-sm transition active:scale-[.98]">
+          <Plus size={18} /> Adicionar primeiro lançamento
+        </button>
+      </section>
+      <div className="grid gap-3 md:grid-cols-3">
+        {passos.map(({ icone: Icone, titulo, texto }, i) => (
+          <div key={titulo} className="card flex gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><Icone size={20} /></span>
+            <div>
+              <div className="text-sm font-semibold text-slate-800">{i + 1}. {titulo}</div>
+              <p className="mt-0.5 text-sm text-slate-500">{texto}</p>
             </div>
-          )}
-        </Secao>
+          </div>
+        ))}
       </div>
     </div>
   );

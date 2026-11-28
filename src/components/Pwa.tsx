@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CircleCheck, Download } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
 /** Evento que Chrome/Edge disparam quando o site pode ser instalado. */
@@ -44,7 +45,7 @@ export function InstalarApp() {
   if (evento) {
     return (
       <button
-        className="ml-auto rounded-md bg-white px-3 py-1 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
+        className="btn-sec h-9 px-3 text-emerald-700"
         onClick={async () => {
           await evento.prompt();
           const { outcome } = await evento.userChoice;
@@ -52,19 +53,19 @@ export function InstalarApp() {
           setEvento(null);
         }}
       >
-        ⬇ Instalar app
+        <Download size={16} /> Instalar
       </button>
     );
   }
 
   if (ehIOS()) {
     return (
-      <div className="relative ml-auto">
-        <button className="rounded-md bg-white px-3 py-1 text-sm font-semibold text-emerald-800" onClick={() => setDicaIOS((v) => !v)}>
-          ⬇ Instalar app
+      <div className="relative">
+        <button className="btn-sec h-9 px-3 text-emerald-700" onClick={() => setDicaIOS((v) => !v)}>
+          <Download size={16} /> Instalar
         </button>
         {dicaIOS && (
-          <div className="absolute right-0 z-10 mt-2 w-64 rounded-lg bg-white p-3 text-sm text-slate-700 shadow-lg">
+          <div className="absolute right-0 z-40 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-700 shadow-lg">
             No Safari, toque em <strong>Compartilhar</strong> (quadrado com seta ↑) e depois em <strong>Adicionar à Tela de Início</strong>.
           </div>
         )}
@@ -94,8 +95,8 @@ export function AvisoPwa() {
 
   if (!offlineReady) return null;
   return (
-    <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-800 px-4 py-2 text-sm text-white shadow-lg">
-      ✅ App pronto para funcionar offline
+    <div className="fixed bottom-24 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-slate-900 px-4 py-2 text-sm text-white shadow-lg md:bottom-6">
+      <CircleCheck size={16} className="text-emerald-400" /> App pronto para funcionar offline
     </div>
   );
 }
