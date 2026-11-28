@@ -1,0 +1,89 @@
+# Gera o app Android (APK) do Giro com Capacitor.
+# - Em pull requests: confere que o APK compila e deixa o arquivo para baixar (artifact).
+# - Na master: também atualiza a release "android-latest", com um link fixo para baixar no celular:
+#   https://github.com/cabousb/hello-world/releases/download/android-latest/giro.apk
+name: App Android
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'android/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.ts'
+      - 'vite.config.ts'
+      - 'tailwind.config.js'
+      - '.github/workflows/android.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'android/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'capacitor.config.ts'
+      - 'vite.config.ts'
+      - 'tailwind.config.js'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc -b
+
+      # build do site sem service worker + cópia para o projeto Android
+      - run: npm run build:android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Compilar o APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../giro.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: giro-apk
+          path: giro.apk
+
+      - name: Publicar na release android-latest
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: App Android (última versão)
+          prerelease: true
+          make_latest: false
+          files: giro.apk
+          body: |
+            APK do Giro gerado a partir do commit ${{ github.sha }} (build ${{ github.run_number }}).
+            Baixe `giro.apk` no celular Android e abra o arquivo para instalar.
