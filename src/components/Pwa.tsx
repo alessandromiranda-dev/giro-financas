@@ -1,0 +1,111 @@
+import { useEffect, useState } from 'react';
+import { useRegisterSW } from 'virtual:pwa-register/react';
+
+/** Evento que Chrome/Edge disparam quando o site pode ser instalado. */
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+const jaInstalado = () =>
+  window.matchMedia('(display-mode: standalone)').matches ||
+  // Safari no iPhone usa esta propriedade
+  (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+const ehIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/**
+ * Botão "Instalar app" no topo.
+ * - Android / Windows / Mac / Linux (Chrome, Edge): abre o instalador nativo.
+ * - iPhone / iPad (Safari): mostra como adicionar à Tela de Início.
+ */
+export function InstalarApp() {
+  const [evento, setEvento] = useState<BeforeInstallPromptEvent | null>(null);
+  const [instalado, setInstalado] = useState(jaInstalado());
+  const [dicaIOS, setDicaIOS] = useState(false);
+
+  useEffect(() => {
+    const antes = (e: Event) => {
+      e.preventDefault(); // guardamos o evento para disparar no clique do botão
+      setEvento(e as BeforeInstallPromptEvent);
+    };
+    const depois = () => { setInstalado(true); setEvento(null); };
+    window.addEventListener('beforeinstallprompt', antes);
+    window.addEventListener('appinstalled', depois);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', antes);
+      window.removeEventListener('appinstalled', depois);
+    };
+  }, []);
+
+  if (instalado) return null;
+
+  if (evento) {
+    return (
+      <button
+        className="ml-auto rounded-md bg-white px-3 py-1 text-sm font-semibold text-emerald-800 hover:bg-emerald-50"
+        onClick={async () => {
+          await evento.prompt();
+          const { outcome } = await evento.userChoice;
+          if (outcome === 'accepted') setInstalado(true);
+          setEvento(null);
+        }}
+      >
+        ⬇ Instalar app
+      </button>
+    );
+  }
+
+  if (ehIOS()) {
+    return (
+      <div className="relative ml-auto">
+        <button className="rounded-md bg-white px-3 py-1 text-sm font-semibold text-emerald-800" onClick={() => setDicaIOS((v) => !v)}>
+          ⬇ Instalar app
+        </button>
+        {dicaIOS && (
+          <div className="absolute right-0 z-10 mt-2 w-64 rounded-lg bg-white p-3 text-sm text-slate-700 shadow-lg">
+            No Safari, toque em <strong>Compartilhar</strong> (quadrado com seta ↑) e depois em <strong>Adicionar à Tela de Início</strong>.
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return null;
+}
+
+/** Avisos do service worker: app pronto offline e nova versão instalada. */
+export function AvisoPwa() {
+  const {
+    offlineReady: [offlineReady, setOfflineReady],
+  } = useRegisterSW({
+    onRegisteredSW(_url, reg) {
+      // procura atualização a cada hora enquanto o app estiver aberto
+      if (reg) setInterval(() => reg.update(), 60 * 60 * 1000);
+    },
+  });
+
+  useEffect(() => {
+    if (!offlineReady) return;
+    const t = setTimeout(() => setOfflineReady(false), 5000);
+    return () => clearTimeout(t);
+  }, [offlineReady, setOfflineReady]);
+
+  if (!offlineReady) return null;
+  return (
+    <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-800 px-4 py-2 text-sm text-white shadow-lg">
+      ✅ App pronto para funcionar offline
+    </div>
+  );
+}
+
+/**
+ * Pede ao navegador que não apague os dados sozinho (quando falta espaço).
+ * Retorna true se o armazenamento está protegido.
+ */
+export async function pedirArmazenamentoPersistente(): Promise<boolean | null> {
+  if (!navigator.storage?.persist) return null;
+  if (await navigator.storage.persisted()) return true;
+  return navigator.storage.persist();
+}
