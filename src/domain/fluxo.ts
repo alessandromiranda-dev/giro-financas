@@ -79,3 +79,30 @@ export function categoriasAcimaDaMedia(
 
 export const brl = (v: number) =>
   v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+/** Converte o que a pessoa digitou ("1.234,56", "1234,56" ou "1234.56") em número. */
+export function lerValor(texto: string): number {
+  const t = texto.trim().replace(/\s|R\$/g, '');
+  // "2.000" e "1.500.000" são milhares; "12.5" e "1234.56" são decimais
+  const soMilhar = /^\d{1,3}(\.\d{3})+$/.test(t);
+  const normal = t.includes(',') || soMilhar ? t.replace(/\./g, '').replace(',', '.') : t;
+  const n = Number(normal);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** Mostra um número para edição: 1234.5 → "1234,50". */
+export const valorParaTexto = (v: number) => (v ? v.toFixed(2).replace('.', ',') : '');
+
+/** "2026-11" → "novembro de 2026" (ou só "novembro"). */
+export function rotuloMes(mes: string, comAno = true): string {
+  const [ano, m] = mes.split('-').map(Number);
+  const d = new Date(ano, m - 1, 1);
+  return d.toLocaleDateString('pt-BR', comAno ? { month: 'long', year: 'numeric' } : { month: 'long' });
+}
+
+/** Soma `n` meses a "AAAA-MM" (n pode ser negativo). */
+export function somarMeses(mes: string, n: number): string {
+  const [ano, m] = mes.split('-').map(Number);
+  const d = new Date(ano, m - 1 + n, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}

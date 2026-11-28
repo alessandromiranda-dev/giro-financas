@@ -3,7 +3,7 @@ import type { Divida, Lancamento, Pendencia } from './tipos';
 import { ordenarDividas, simularQuitacao } from './dividas';
 import { recomendarSobra } from './sobras';
 import { analisarPendencia, canalJudicial } from './pendencias';
-import { categoriasAcimaDaMedia, resumoDoMes, ultimosMeses } from './fluxo';
+import { categoriasAcimaDaMedia, lerValor, resumoDoMes, rotuloMes, somarMeses, ultimosMeses, valorParaTexto } from './fluxo';
 
 const dividas: Divida[] = [
   { credor: 'Empréstimo', tipo: 'emprestimo_pessoal', saldo: 5000, jurosMensal: 4, parcelaMinima: 300, emAtraso: false },
@@ -89,5 +89,37 @@ describe('fluxo', () => {
   });
   it('categoria acima da média', () => {
     expect(categoriasAcimaDaMedia(ls, '2026-11')[0].categoria).toBe('Lazer');
+  });
+});
+
+describe('lerValor', () => {
+  it('entende vírgula como decimal e ponto como milhar', () => {
+    expect(lerValor('12,50')).toBe(12.5);
+    expect(lerValor('1.234,56')).toBe(1234.56);
+    expect(lerValor('R$ 2.000')).toBe(2000);
+    expect(lerValor('1.500.000')).toBe(1500000);
+  });
+  it('sem vírgula, ponto é decimal', () => {
+    expect(lerValor('1234.56')).toBe(1234.56);
+    expect(lerValor('80')).toBe(80);
+  });
+  it('texto inválido vira zero', () => {
+    expect(lerValor('')).toBe(0);
+    expect(lerValor('abc')).toBe(0);
+  });
+  it('valorParaTexto volta para o formato com vírgula', () => {
+    expect(valorParaTexto(1234.5)).toBe('1234,50');
+    expect(valorParaTexto(0)).toBe('');
+  });
+});
+
+describe('meses', () => {
+  it('rotuloMes escreve o mês por extenso', () => {
+    expect(rotuloMes('2026-11')).toBe('novembro de 2026');
+    expect(rotuloMes('2026-03', false)).toBe('março');
+  });
+  it('somarMeses atravessa o ano nos dois sentidos', () => {
+    expect(somarMeses('2026-12', 1)).toBe('2027-01');
+    expect(somarMeses('2026-01', -1)).toBe('2025-12');
   });
 });
