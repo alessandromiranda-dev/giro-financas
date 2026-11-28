@@ -1,0 +1,82 @@
+// Tipos centrais do app. Valores monetários em reais (number), datas em ISO "AAAA-MM-DD".
+
+export type TipoLancamento = 'receita' | 'despesa';
+
+export interface Lancamento {
+  id?: number;
+  tipo: TipoLancamento;
+  descricao: string;
+  valor: number;
+  data: string;
+  categoria: string;
+  recorrente: boolean;
+}
+
+export type TipoDivida =
+  | 'cartao_rotativo'
+  | 'cheque_especial'
+  | 'emprestimo_pessoal'
+  | 'consignado'
+  | 'financiamento'
+  | 'outros';
+
+export interface Divida {
+  id?: number;
+  credor: string;
+  tipo: TipoDivida;
+  saldo: number;
+  /** juros ao mês, em % (ex.: 12.5 = 12,5% a.m.) */
+  jurosMensal: number;
+  parcelaMinima: number;
+  emAtraso: boolean;
+}
+
+export type Orgao = 'Serasa' | 'SPC' | 'Boa Vista' | 'Cartório (protesto)' | 'Outro';
+
+export interface Pendencia {
+  id?: number;
+  orgao: Orgao;
+  credor: string;
+  valor: number;
+  /** data de vencimento original da dívida */
+  vencimento: string;
+  /** data em que o nome foi incluído no cadastro */
+  inclusao?: string;
+  /** data da última vez que você consultou o órgão */
+  ultimaConsulta?: string;
+  reconhece: boolean;
+  observacoes?: string;
+}
+
+export interface Configuracao {
+  id?: number;
+  /** quanto você já tem guardado como reserva de emergência */
+  reservaAtual: number;
+  /** quantos meses de despesa a reserva deve cobrir */
+  mesesReserva: number;
+}
+
+export const CATEGORIAS_DESPESA = [
+  'Moradia',
+  'Alimentação',
+  'Transporte',
+  'Saúde',
+  'Educação',
+  'Lazer',
+  'Contas (luz/água/internet)',
+  'Assinaturas',
+  'Compras',
+  'Dívidas',
+  'Outros',
+];
+
+export const CATEGORIAS_RECEITA = ['Salário', 'Freelance', 'Vendas', 'Rendimentos', 'Outros'];
+
+export const NOMES_TIPO_DIVIDA: Record<TipoDivida, string> = {
+  cartao_rotativo: 'Cartão (rotativo)',
+  cheque_especial: 'Cheque especial',
+  emprestimo_pessoal: 'Empréstimo pessoal',
+  consignado: 'Consignado',
+  financiamento: 'Financiamento',
+  outros: 'Outros',
+};
