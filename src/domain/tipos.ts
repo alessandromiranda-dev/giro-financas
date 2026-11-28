@@ -80,3 +80,23 @@ export const NOMES_TIPO_DIVIDA: Record<TipoDivida, string> = {
   financiamento: 'Financiamento',
   outros: 'Outros',
 };
+
+/** Dinheiro guardado (valor positivo) ou retirado (negativo) de uma meta. */
+export interface Aporte {
+  data: string;
+  valor: number;
+  /** valor que a pessoa já tinha ao criar a meta (não conta como guardado no mês) */
+  inicial?: boolean;
+}
+
+export interface Meta {
+  id?: number;
+  nome: string;
+  /** emoji que representa a meta */
+  icone: string;
+  valorAlvo: number;
+  /** data limite em ISO (opcional) */
+  prazo?: string;
+  aportes: Aporte[];
+  criadaEm: string;
+}

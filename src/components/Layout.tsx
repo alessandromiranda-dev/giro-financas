@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowLeftRight, DatabaseBackup, Ellipsis, House, Landmark, PiggyBank, Plus, Scale, ShieldAlert, type LucideIcon,
+  ArrowLeftRight, DatabaseBackup, Ellipsis, House, Landmark, PiggyBank, Plus, Scale, ShieldAlert, Target, type LucideIcon,
 } from 'lucide-react';
 import { InstalarApp } from './Pwa';
 import { Painel } from './ui';
@@ -14,6 +14,7 @@ export const PAGINAS: Item[] = [
   { to: '/', nome: 'Início', descricao: 'Resumo do mês e o que fazer agora', icone: House },
   { to: '/lancamentos', nome: 'Lançamentos', descricao: 'Tudo o que entrou e saiu', icone: ArrowLeftRight },
   { to: '/dividas', nome: 'Dívidas', descricao: 'Ordem de pagamento e simulação', icone: Landmark },
+  { to: '/metas', nome: 'Metas', descricao: 'Objetivos para juntar dinheiro', icone: Target },
   { to: '/insights', nome: 'Sobras', descricao: 'Onde aplicar o que sobra e reserva de emergência', icone: PiggyBank },
   { to: '/pendencias', nome: 'SPC/Serasa', descricao: 'Pendências no seu CPF e prazos', icone: ShieldAlert },
   { to: '/juridico', nome: 'Guia jurídico', descricao: 'Seus direitos e modelos de reclamação', icone: Scale },
