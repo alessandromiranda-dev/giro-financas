@@ -1,6 +1,9 @@
 # 💸 Giro: Finanças Pessoais
 
-Web app para registrar o giro do seu dinheiro e receber orientações práticas:
+Web app para registrar o giro do seu dinheiro e receber orientações práticas.
+
+📖 **Guia completo, em linguagem simples: [docs/PASSO-A-PASSO.md](docs/PASSO-A-PASSO.md)**
+
 
 - **Lançamentos:** receitas e despesas por categoria, com recorrência mensal.
 - **Painel:** sobra do mês, gráfico dos últimos 6 meses, gastos por categoria e alertas.

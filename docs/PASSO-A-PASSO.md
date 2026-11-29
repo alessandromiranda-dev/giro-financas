@@ -1,0 +1,105 @@
+# 💸 Giro: passo a passo
+
+Guia simples para instalar e usar o Giro e continuar o desenvolvimento dele.
+
+---
+
+## 1. Links importantes
+
+| O quê | Link |
+|---|---|
+| **App (computador e celular)** | https://cabousb.github.io/hello-world/ |
+| **App Android (APK)** | https://github.com/cabousb/hello-world/releases/download/android-latest/giro.apk |
+| Código do app | https://github.com/cabousb/hello-world |
+
+---
+
+## 2. Como instalar
+
+### 💻 No computador (Windows, Mac ou Linux)
+1. Abra o **Google Chrome** ou o **Microsoft Edge**.
+2. Entre em **https://cabousb.github.io/hello-world/**
+3. Clique no botão **Instalar**, no topo do app. Se ele não aparecer, clique no ícone de **monitor com setinha** no canto direito da barra de endereço.
+4. Clique em **Instalar** na janelinha que aparecer.
+5. O Giro aparece no menu Iniciar e na área de trabalho. Daí em diante, abra pelo ícone.
+
+### 📱 No Android: opção 1, pelo Chrome (mais simples)
+1. Abra o link do app no **Chrome**.
+2. Toque em **Instalar** no topo, ou no menu **⋮ → Instalar app**.
+
+### 📱 No Android: opção 2, o APK (app "de verdade")
+1. No celular, abra o link do **APK** (tabela acima). O arquivo `giro.apk` será baixado.
+2. Abra o arquivo, pela notificação do download ou em **Arquivos → Downloads**.
+3. Na primeira vez, o Android pede **"Permitir desta fonte"**. Ative essa opção e volte.
+4. Toque em **Instalar**. Se aparecer um aviso do Play Protect, toque em **Instalar mesmo assim**. É normal para apps instalados fora da loja.
+5. **Para atualizar:** baixe o APK de novo e instale por cima. Os dados continuam.
+
+### 📱 No iPhone ou iPad
+1. Abra o link do app no **Safari**. No Chrome do iPhone isso não funciona.
+2. Toque em **Compartilhar** (o quadrado com a seta ↑).
+3. Toque em **Adicionar à Tela de Início** e depois em **Adicionar**.
+
+---
+
+## 3. Como usar no dia a dia
+
+1. **Lançamentos:** toque no **+** (no centro, embaixo, no celular) e registre cada entrada e cada saída. Marque **recorrente** no que se repete todo mês, como salário, aluguel e assinaturas. No mês seguinte, use a faixa **"lançar os recorrentes do mês passado"**.
+2. **Início:** mostra quanto sobrou no mês, as dicas do que fazer agora e onde você mais gasta.
+3. **Dívidas:** cadastre cada dívida com o saldo, os **juros ao mês** (está no contrato ou na fatura) e a parcela mínima. O app mostra **qual pagar primeiro** e em quantos meses você fica livre delas.
+   - **Avalanche:** paga primeiro a de maior juros. É o que economiza mais.
+   - **Bola de neve:** paga primeiro a de menor saldo. Dá motivação.
+   - Cartão rotativo e cheque especial vêm sempre primeiro.
+4. **Sobras:** diz onde colocar o dinheiro que sobra. A ordem é: quitar dívida cara → montar a reserva de emergência → investir. Informe ali quanto você já tem guardado.
+5. **Metas:** crie objetivos (viagem, celular novo...) com valor e prazo. O app diz quanto guardar por mês.
+6. **Investir:** é uma trilha de 4 níveis (reserva → renda fixa → fundos imobiliários → ações). Cada nível só libera quando a base está em dia e você acerta o quiz do nível anterior. Mostra as taxas do dia (Selic, CDI, IPCA).
+7. **SPC/Serasa:**
+   1. Consulte seu CPF de graça nos sites oficiais que aparecem na tela.
+   2. Registre cada pendência no app. Ele avisa quando passa de **5 anos** (aí você tem direito de pedir a exclusão) e lembra você de consultar de novo a cada 30 dias.
+8. **Guia jurídico:** escolha a sua situação. O app mostra seus direitos, onde reclamar e **gera uma carta de reclamação** pronta para copiar.
+   > É informativo e não substitui advogado ou Defensoria Pública.
+9. **Aparência:** no menu (ou em **Mais**, no celular), escolha Claro, Escuro ou Automático.
+
+---
+
+## 4. Backup e troca de aparelho (importante!)
+
+- Seus dados ficam **só no aparelho**. Nada vai para a internet.
+- **Cada aparelho e cada forma de instalar tem os próprios dados.** O app do computador, o do celular pelo Chrome e o APK são bancos diferentes.
+- Para **não perder nada**, entre de vez em quando em **Backup → Exportar backup** e guarde o arquivo `.json`, por exemplo no Google Drive.
+- **Para passar os dados de um aparelho para outro:**
+  1. No aparelho antigo, use **Exportar**.
+  2. Mande o arquivo para o aparelho novo (WhatsApp, Drive, e-mail).
+  3. No aparelho novo, use **Backup → Importar**. Atenção: importar **substitui** o que estiver lá.
+
+---
+
+## 5. O que foi feito até agora (linha do tempo)
+
+As duas conversas com o Claude construíram o app nesta ordem:
+
+| # | O que entrou |
+|---|---|
+| PR #1 | App criado: lançamentos, painel, dívidas, sobras, SPC/Serasa, guia jurídico e backup. Virou PWA instalável e foi publicado no GitHub Pages. |
+| PR #2 | Dependências atualizadas e alertas de segurança zerados. |
+| PR #3 | App mais rápido para abrir (as telas carregam só quando são usadas). |
+| PR #4 | Visual novo, no estilo de apps de banco: abas embaixo, botão + e lançamento rápido. |
+| PR #5 | Modo escuro. |
+| PR #6 | Metas de economia. |
+| PR #7 | Trilha de investimentos com travas, quiz e taxas do dia. O app também passou a se atualizar sozinho quando volta para a tela. |
+| PR #8 | App Android (APK) gerado automaticamente a cada atualização. |
+
+**Toda vez que algo novo entra na `master`, o site e o APK se atualizam sozinhos em poucos minutos.**
+
+---
+
+## 6. Como pedir mudanças novas ao Claude
+
+1. Abra uma conversa nova no **Claude Code** com o repositório **cabousb/hello-world**.
+2. Peça o que quiser, por exemplo: *"adiciona importação de extrato do banco no Giro"*.
+3. O Claude carrega sozinho a skill **giro-financas** (em `.claude/skills/giro-financas/`), que tem todo o histórico e as regras do app. Você não precisa explicar tudo de novo.
+4. Quando ele terminar, peça: *"abre o PR e faz o merge"*. A publicação é automática.
+
+**Ideias que ficaram para depois:**
+- Importar o extrato do banco.
+- Publicar na Play Store.
+- Testar o APK num celular de verdade.
