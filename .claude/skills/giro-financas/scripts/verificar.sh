@@ -32,7 +32,7 @@ else linha "build do site" "FALHOU (veja $SAIDA/build-site.txt)"; falhou=1; fi
 npx vite preview --port 4173 --strictPort --base /hello-world/ >/dev/null 2>&1 & PIDS+=($!)
 esperar http://localhost:4173/hello-world/
 export GIRO_URL=http://localhost:4173/hello-world/
-BATERIAS=(teste-interacao teste-tema teste-metas)
+BATERIAS=(teste-interacao teste-tema teste-metas teste-importar)
 [ -z "${SEM_INTERNET:-}" ] && BATERIAS+=(teste-investir)
 for t in "${BATERIAS[@]}"; do
   node "$AQUI/$t.cjs" "$SAIDA" >"$SAIDA/$t.txt" 2>&1; codigo=$?

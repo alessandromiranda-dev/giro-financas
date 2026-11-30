@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Plus, Receipt, Repeat } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, FileUp, Plus, Receipt, Repeat } from 'lucide-react';
 import { db } from '../db/db';
 import { useDados } from '../hooks';
 import { brl, mesDe, resumoDoMes, rotuloMes, somarMeses } from '../domain/fluxo';
@@ -93,9 +94,14 @@ export default function Lancamentos() {
             { valor: 'despesa', rotulo: 'Saídas' },
           ]}
         />
-        <button className="btn hidden h-9 px-3 md:inline-flex" onClick={() => abrir()}>
-          <Plus size={16} /> Novo
-        </button>
+        <div className="flex gap-2">
+          <Link to="/importar" className="btn-sec h-9 px-3">
+            <FileUp size={16} /> Importar extrato
+          </Link>
+          <button className="btn hidden h-9 px-3 md:inline-flex" onClick={() => abrir()}>
+            <Plus size={16} /> Novo
+          </button>
+        </div>
       </div>
 
       {mes === mesAtual && recorrentesPendentes.length > 0 && (

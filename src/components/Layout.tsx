@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowLeftRight, DatabaseBackup, Ellipsis, House, Landmark, PiggyBank, Plus, Scale, ShieldAlert, Target, TrendingUp, type LucideIcon,
+  ArrowLeftRight, DatabaseBackup, Ellipsis, FileUp, House, Landmark, PiggyBank, Plus, Scale, ShieldAlert, Target, TrendingUp, type LucideIcon,
 } from 'lucide-react';
 import { InstalarApp } from './Pwa';
 import { Painel } from './ui';
@@ -15,6 +15,7 @@ export const PAGINAS: Item[] = [
   { to: '/lancamentos', nome: 'Lançamentos', descricao: 'Tudo o que entrou e saiu', icone: ArrowLeftRight },
   { to: '/dividas', nome: 'Dívidas', descricao: 'Ordem de pagamento e simulação', icone: Landmark },
   { to: '/metas', nome: 'Metas', descricao: 'Objetivos para juntar dinheiro', icone: Target },
+  { to: '/importar', nome: 'Importar extrato', descricao: 'Traga as movimentações do banco (OFX ou CSV)', icone: FileUp },
   { to: '/investir', nome: 'Investir', descricao: 'Trilha do básico ao avançado, com taxas do dia', icone: TrendingUp },
   { to: '/insights', nome: 'Sobras', descricao: 'Onde aplicar o que sobra e reserva de emergência', icone: PiggyBank },
   { to: '/pendencias', nome: 'SPC/Serasa', descricao: 'Pendências no seu CPF e prazos', icone: ShieldAlert },

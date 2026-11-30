@@ -55,7 +55,8 @@ const comVariaveis = (cor) => Object.fromEntries(TONS.map((t) => [t, `rgb(var(--
 
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  // os testes ficam de fora: textos de exemplo como "[-3:BRT]" (fuso no OFX) virariam CSS inválido
+  content: ['./index.html', './src/**/*.{ts,tsx}', '!./src/**/*.test.{ts,tsx}'],
   darkMode: 'class',
   theme: {
     extend: {
