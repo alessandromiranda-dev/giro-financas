@@ -10,6 +10,8 @@ export interface Lancamento {
   data: string;
   categoria: string;
   recorrente: boolean;
+  /** id da transação no extrato do banco, quando veio de uma importação (evita importar duas vezes) */
+  importado?: string;
 }
 
 export type TipoDivida =

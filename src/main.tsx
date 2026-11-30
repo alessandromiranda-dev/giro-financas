@@ -16,6 +16,7 @@ const GuiaJuridico = lazy(() => import('./pages/GuiaJuridico'));
 const Backup = lazy(() => import('./pages/Backup'));
 const Metas = lazy(() => import('./pages/Metas'));
 const Investir = lazy(() => import('./pages/Investir'));
+const Importar = lazy(() => import('./pages/Importar'));
 
 function Carregando() {
   return (
@@ -38,6 +39,7 @@ function App() {
               <Route path="/lancamentos" element={<Lancamentos />} />
               <Route path="/dividas" element={<Dividas />} />
               <Route path="/metas" element={<Metas />} />
+              <Route path="/importar" element={<Importar />} />
               <Route path="/investir" element={<Investir />} />
               <Route path="/insights" element={<Insights />} />
               <Route path="/pendencias" element={<Pendencias />} />

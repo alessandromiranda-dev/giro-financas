@@ -27,6 +27,7 @@ Responda sempre em português do Brasil, de forma curta e sem jargão. Ele é es
 | `/` | Início | Cartão com a sobra do mês, dicas, gastos por categoria, últimos lançamentos, metas, atalho da trilha |
 | `/lancamentos` | Lançamentos | Receitas e despesas por mês, filtro, recorrentes; botão **+** abre o lançamento rápido em qualquer tela |
 | `/dividas` | Dívidas | Ordem de pagamento (avalanche ou bola de neve) e simulação de quitação |
+| `/importar` | Importar extrato | Lê OFX ou CSV do banco no próprio aparelho, sugere categorias, desmarca repetidos e o pagamento da fatura, importa os marcados |
 | `/metas` | Metas | Objetivos com valor-alvo e prazo; guardar e retirar dinheiro; quanto guardar por mês |
 | `/investir` | Investir | Trilha de 4 níveis com travas e quiz, mais as taxas do dia (BCB) e cotações (brapi) |
 | `/insights` | Sobras | Onde aplicar a sobra e reserva de emergência (anel de progresso) |
@@ -40,11 +41,12 @@ Navegação: no celular, abas embaixo (Início, Lançamentos, Dívidas, Mais) co
 - **Stack:** React 18 + TypeScript + Vite 8, Tailwind 3 (cores por variáveis CSS, incluindo `superficie`, para o modo escuro), Recharts, Dexie 4 (IndexedDB), lucide-react, Vitest 5, vite-plugin-pwa 2, Capacitor 8 (Android). As páginas carregam sob demanda (`React.lazy`).
 - `src/domain/`: **lógica pura e testada.** É onde ficam as regras; mexa aqui primeiro.
   - `fluxo.ts`: resumo do mês, histórico, categorias, `lerValor` (aceita 1.234,56), `rotuloMes`, `somarMeses`
+  - `extrato.ts`: leitura de OFX (SGML e XML) e CSV (Nubank, colunas crédito/débito, `;` ou `,`), Windows-1252, categorias por palavra-chave e pelo histórico, detecção de repetidos (id do banco em `Lancamento.importado`, ou mesmo dia + tipo + valor)
   - `dividas.ts`, `sobras.ts`, `pendencias.ts`, `metas.ts`, `trilha.ts`, `mercado.ts`, `tipos.ts`
 - `src/db/db.ts`: Dexie, **versão 2** (a v2 acrescentou a tabela `metas`). O backup aceita arquivos v1 e v2. Ao mudar o schema, crie `version(3)` sem perder dados e escreva um teste de migração como `src/db/migracao.test.ts`.
 - `src/content/`: textos do guia jurídico (`juridico.ts`) e da trilha (`trilha.ts`). `src/data/mercado.ts`: chamadas ao BCB e à brapi.
 - `src/hooks.ts`: `useDados` / `useInsights` juntam tudo e calculam insights, dicas de metas e o estado da trilha.
-- Testes: `src/domain/domain.test.ts`, `src/domain/investir.test.ts`, `src/db/backup.test.ts`, `src/db/migracao.test.ts`.
+- Testes: `src/domain/domain.test.ts`, `src/domain/investir.test.ts`, `src/db/backup.test.ts`, `src/db/migracao.test.ts`, `src/domain/extrato.test.ts`.
 
 ## Regras de negócio (não mudar sem ele pedir)
 - **Dívidas:** cartão rotativo e cheque especial vão sempre para o topo. Depois vem a avalanche (maior juros) ou a bola de neve (menor saldo). A simulação aplica juros, paga o mínimo e põe o extra na primeira da fila; marca "impossível" se a dívida nunca acaba.
@@ -58,6 +60,7 @@ Navegação: no celular, abas embaixo (Início, Lançamentos, Dívidas, Mais) co
 ## Decisões e limites (explicar a ele se perguntar)
 - **Os dados ficam só no aparelho** (IndexedDB). Não há servidor nem login. PWA e APK têm bancos **separados**; para passar dados de um para outro, use **Backup → Exportar/Importar**.
 - **SPC/Serasa não têm API gratuita para pessoa física** (só contrato B2B com CNPJ). Por isso o registro é manual, com links oficiais: Serasa, SPC, Boa Vista, Registrato (BCB), CENPROT e consumidor.gov.br.
+- **Open Finance:** só instituições autorizadas pelo BCB acessam a rede; para pessoa física, a saída é importar o extrato (escolhido por ele em nov/2026) ou um agregador pago (Pluggy, Belvo), que exige servidor para a chave secreta e faz os dados passarem por terceiros.
 - O conteúdo jurídico e financeiro é **informativo** e mostra sempre o aviso de que não substitui advogado ou consultor. O CPF nunca é salvo.
 
 ## Build, testes e publicação
@@ -89,6 +92,7 @@ npm run build:android    # CAPACITOR=1: build sem service worker + cap sync andr
 - **Teste falso no navegador:** com as páginas carregadas sob demanda, espere o conteúdo **mudar** (`waitForFunction`), não só aparecer. Senão o teste lê a tela anterior.
 - **`capitalize` do CSS** põe maiúscula em toda palavra ("Novembro De 2026"). Use uma função que muda só a primeira letra.
 - **Valores em reais:** campo de texto + `lerValor`. `type="number"` quebra a vírgula, e "2.000" precisa virar 2000.
+- **Tailwind lê os arquivos de teste:** um texto como `[-3:BRT]` virou classe CSS inválida e quebrou o build. Os `*.test.ts` ficam fora do `content` do `tailwind.config.js`.
 - **Contas:** escreva o teste antes de confiar. Já apareceram "valor inicial contado como guardado no mês" e "meta atrasada somando tudo no mês".
 - **Medir antes de afirmar:** um "27 passos" era na verdade 25. Conte pela saída do script.
 - **APIs externas:** confira o CORS (`access-control-allow-origin`) e se o host está liberado na rede do ambiente antes de escrever o código.
@@ -96,6 +100,6 @@ npm run build:android    # CAPACITOR=1: build sem service worker + cap sync andr
 - **Investimentos:** recomendar ação ou FII específico é atividade regulada (CVM). Mostre como exemplo para estudar, com aviso, e explique isso a ele se pedir "as melhores".
 
 ## Ideias que ficaram para depois
-- Importar o extrato do banco (OFX/CSV).
+- Conexão automática com os bancos via agregador (Pluggy/Belvo), se ele quiser pagar e ter um servidor.
 - Publicar na Play Store (chave de release, AAB).
 - Testar o APK num celular de verdade (até agora foi validado só por inspeção do arquivo).

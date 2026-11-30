@@ -49,6 +49,7 @@ Guia simples para instalar e usar o Giro e continuar o desenvolvimento dele.
    - **Avalanche:** paga primeiro a de maior juros. É o que economiza mais.
    - **Bola de neve:** paga primeiro a de menor saldo. Dá motivação.
    - Cartão rotativo e cheque especial vêm sempre primeiro.
+   - **Importar extrato:** em vez de digitar tudo, baixe o extrato no app do banco (formato **OFX**, ou **CSV**) e toque em **Lançamentos → Importar extrato**. Confira a lista, ajuste a categoria se precisar e toque em **Importar**. O que já foi lançado e o pagamento da fatura do cartão vêm desmarcados.
 4. **Sobras:** diz onde colocar o dinheiro que sobra. A ordem é: quitar dívida cara → montar a reserva de emergência → investir. Informe ali quanto você já tem guardado.
 5. **Metas:** crie objetivos (viagem, celular novo...) com valor e prazo. O app diz quanto guardar por mês.
 6. **Investir:** é uma trilha de 4 níveis (reserva → renda fixa → fundos imobiliários → ações). Cada nível só libera quando a base está em dia e você acerta o quiz do nível anterior. Mostra as taxas do dia (Selic, CDI, IPCA).
@@ -89,6 +90,7 @@ As duas conversas com o Claude construíram o app nesta ordem:
 | PR #8 | App Android (APK) gerado automaticamente a cada atualização. |
 | PR #9 | Skill do projeto (`giro-financas`) e este passo a passo. |
 | PR #10 | Guia para recriar o app do zero, scripts que testam tudo no navegador e o arquivo da skill para a conta do Claude. |
+| (próximo) | Importar extrato do banco (OFX e CSV), lido no próprio aparelho. |
 
 **Toda vez que algo novo entra na `master`, o site e o APK se atualizam sozinhos em poucos minutos.**
 
@@ -109,7 +111,7 @@ As duas conversas com o Claude construíram o app nesta ordem:
 **Fora do Claude Code (claude.ai):** se você enviou o arquivo `giro-financas.skill` em **claude.ai → Configurações → Skills**, as conversas normais do Claude também conhecem o Giro.
 
 **Ideias que ficaram para depois:**
-- Importar o extrato do banco.
+- Conectar direto nos bancos (Open Finance) por uma empresa intermediária, como a Pluggy. É pago e precisa de um servidor.
 - Publicar na Play Store.
 - Testar o APK num celular de verdade.
 
