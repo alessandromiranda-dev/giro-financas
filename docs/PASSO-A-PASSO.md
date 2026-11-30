@@ -87,6 +87,8 @@ As duas conversas com o Claude construíram o app nesta ordem:
 | PR #6 | Metas de economia. |
 | PR #7 | Trilha de investimentos com travas, quiz e taxas do dia. O app também passou a se atualizar sozinho quando volta para a tela. |
 | PR #8 | App Android (APK) gerado automaticamente a cada atualização. |
+| PR #9 | Skill do projeto (`giro-financas`) e este passo a passo. |
+| PR #10 | Guia para recriar o app do zero, scripts que testam tudo no navegador e o arquivo da skill para a conta do Claude. |
 
 **Toda vez que algo novo entra na `master`, o site e o APK se atualizam sozinhos em poucos minutos.**
 
@@ -97,9 +99,39 @@ As duas conversas com o Claude construíram o app nesta ordem:
 1. Abra uma conversa nova no **Claude Code** com o repositório **cabousb/hello-world**.
 2. Peça o que quiser, por exemplo: *"adiciona importação de extrato do banco no Giro"*.
 3. O Claude carrega sozinho a skill **giro-financas** (em `.claude/skills/giro-financas/`), que tem todo o histórico e as regras do app. Você não precisa explicar tudo de novo.
-4. Quando ele terminar, peça: *"abre o PR e faz o merge"*. A publicação é automática.
+4. Antes de publicar, ele roda o **verificador**, que testa o app inteiro no navegador (celular e computador, claro e escuro). Para rodar você mesmo, na pasta do projeto:
+   ```bash
+   bash .claude/skills/giro-financas/scripts/verificar.sh
+   ```
+   No fim aparece **"Tudo certo."** ou o que falhou.
+5. Quando ele terminar, peça: *"abre o PR e faz o merge"*. A publicação é automática.
+
+**Fora do Claude Code (claude.ai):** se você enviou o arquivo `giro-financas.skill` em **claude.ai → Configurações → Skills**, as conversas normais do Claude também conhecem o Giro.
 
 **Ideias que ficaram para depois:**
 - Importar o extrato do banco.
 - Publicar na Play Store.
 - Testar o APK num celular de verdade.
+
+---
+
+## 7. Recriar do zero (para estudar)
+
+Quer aprender fazendo? O guia **[recriar-do-zero.md](../.claude/skills/giro-financas/references/recriar-do-zero.md)** refaz o Giro em etapas, na mesma ordem em que ele foi construído. Cada etapa traz os comandos, os arquivos do projeto para ler e um exercício.
+
+| Etapa | O que você aprende |
+|---|---|
+| 0. Preparar | Instalar Node 22, Git e VS Code |
+| 1. A base | React + TypeScript com Vite, regras de negócio testadas (Vitest), banco no navegador (Dexie/IndexedDB) |
+| 2. PWA e publicação | Service worker, manifest, publicar sozinho com GitHub Actions no GitHub Pages |
+| 3. Segurança | `npm audit`, atualizar versões grandes, `overrides` |
+| 4. Abrir mais rápido | Code splitting com `React.lazy` |
+| 5. Visual | Layout de celular, componentes reutilizáveis, ícones, campos de dinheiro em reais |
+| 6. Modo escuro | Cores por variáveis CSS e tema sem piscar |
+| 7. Metas | Migração de banco sem perder dados e testes com banco falso |
+| 8. Investir | Buscar dados na internet (CORS), cache offline, travas e quiz |
+| 9. App Android | Capacitor, assinatura do APK e geração automática |
+| 10. Documentar | Como funciona uma skill do Claude |
+
+**Dica de estudo:** faça uma etapa por vez num projeto novo, compare com o código do Giro e só depois passe para a próxima.
+
