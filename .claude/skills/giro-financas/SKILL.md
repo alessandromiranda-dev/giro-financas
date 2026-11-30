@@ -1,6 +1,6 @@
 ---
 name: giro-financas
-description: "Use quando o Alessandro falar do Giro, do app de finanças pessoais dele, de lançamentos, dívidas, sobras, metas, trilha de investimentos, SPC/Serasa ou guia jurídico no app, ou de instalar, publicar, atualizar, gerar APK ou mexer no código do repositório cabousb/hello-world."
+description: "Use quando o Alessandro falar do Giro, do app de finanças pessoais dele, de lançamentos, dívidas, sobras, metas, trilha de investimentos, SPC/Serasa ou guia jurídico no app, ou de instalar, publicar, atualizar, gerar APK, testar no navegador, estudar como o app foi feito (recriar do zero) ou mexer no código do repositório cabousb/hello-world."
 ---
 
 # Giro: app de finanças pessoais (Alessandro)
@@ -12,6 +12,14 @@ Responda sempre em português do Brasil, de forma curta e sem jargão. Ele é es
 - APK Android (link fixo, sempre a última versão): https://github.com/cabousb/hello-world/releases/download/android-latest/giro.apk
 - Repositório: https://github.com/cabousb/hello-world (público, branch principal **`master`**)
 - Passo a passo para ele: `docs/PASSO-A-PASSO.md`
+
+## Mapa da skill
+| Arquivo | Quando ler |
+|---|---|
+| `references/verificacao.md` | Antes de abrir PR ou quando ele perguntar se está funcionando: como testar tudo e conferir site e APK no ar |
+| `references/recriar-do-zero.md` | Quando ele quiser estudar ou entender como algo foi feito; guia por etapas, com comandos, arquivos e exercícios |
+| `scripts/verificar.sh` | Roda testes, builds e todas as baterias no navegador e diz o que falhou |
+| `scripts/*.cjs` | Baterias e prints com Playwright (dados de exemplo inclusos); `simular-atualizacao.sh`; `cert-apk.py` |
 
 ## O que o app faz (telas e rotas, com HashRouter)
 | Rota | Tela | Função |
@@ -64,12 +72,28 @@ npm run build:android    # CAPACITOR=1: build sem service worker + cap sync andr
 - **Assinatura do APK:** a chave de desenvolvimento fica versionada em `android/app/giro-debug.keystore` (senha `giro-debug`, alias `giro`), para cada versão instalar por cima da anterior. Para a Play Store, é preciso uma chave própria nos Secrets e um build release.
 - **Ícones:** `public/` tem os do PWA (verde `#047857`, cifrão com seta de "giro") e `assets/` tem os de origem do Android (`npx @capacitor/assets generate --android --iconBackgroundColor '#047857'`).
 - **Atualização do PWA:** com `autoUpdate`, o app procura versão nova a cada hora e sempre que volta para a tela.
+- **GitHub nesta conta:** as ferramentas MCP do GitHub foram desativadas; use `gh api` (REST), porque os comandos `gh pr` e `gh release` não funcionam aqui. Exemplos:
+  - abrir PR: `gh api repos/cabousb/hello-world/pulls -f title=… -f head=<branch> -f base=master -f body=…`;
+  - merge: `gh api -X PUT repos/cabousb/hello-world/pulls/<n>/merge -f merge_method=merge -f sha=<head>`;
+  - CI: `gh api repos/cabousb/hello-world/commits/<sha>/check-runs`.
 
 ## Como trabalhar neste repositório
-1. Crie uma branch a partir da `master` atualizada, faça a mudança e escreva ou ajuste os testes em `src/domain`.
-2. Rode `npm test` e `npm run build`. Para mudanças visuais, confira no navegador (Playwright) nos tamanhos de celular e computador, e no modo escuro.
+1. Rode `git fetch origin master` e crie a branch a partir de `origin/master`, porque outras sessões também publicam. Faça a mudança e escreva ou ajuste os testes em `src/domain`.
+2. Rode `bash .claude/skills/giro-financas/scripts/verificar.sh`, que testa, faz os builds e roda as baterias no navegador. Olhe os prints no celular e no computador, nos modos claro e escuro. Se criar uma tela ou fluxo novo, acrescente uma bateria em `scripts/` (veja `references/verificacao.md`).
 3. Faça commit com mensagem em português e abra o PR para a `master`. **Faça o merge só se ele pedir naquela conversa.** Depois do merge, a publicação no site e no APK é automática; confira os workflows em Actions.
 4. Não ponha nomes de modelo do Claude em commits, PRs ou código.
+
+## Lições aprendidas (erros que já aconteceram)
+- **Branch velha:** criar a branch sem `git fetch` fez o trabalho partir de uma master antiga, e quase sumiu uma funcionalidade. O push recusado foi o que avisou.
+- **"Não mudou nada":** o app instalado só pega a versão nova quando a página recarrega ou volta para a tela. Peça para fechar e abrir o app; não mande limpar os dados do site, porque isso apaga tudo.
+- **Teste falso no navegador:** com as páginas carregadas sob demanda, espere o conteúdo **mudar** (`waitForFunction`), não só aparecer. Senão o teste lê a tela anterior.
+- **`capitalize` do CSS** põe maiúscula em toda palavra ("Novembro De 2026"). Use uma função que muda só a primeira letra.
+- **Valores em reais:** campo de texto + `lerValor`. `type="number"` quebra a vírgula, e "2.000" precisa virar 2000.
+- **Contas:** escreva o teste antes de confiar. Já apareceram "valor inicial contado como guardado no mês" e "meta atrasada somando tudo no mês".
+- **Medir antes de afirmar:** um "27 passos" era na verdade 25. Conte pela saída do script.
+- **APIs externas:** confira o CORS (`access-control-allow-origin`) e se o host está liberado na rede do ambiente antes de escrever o código.
+- **Assinatura do APK:** o `keytool -printcert -jarfile` não lê a assinatura v2. Use `scripts/cert-apk.py`.
+- **Investimentos:** recomendar ação ou FII específico é atividade regulada (CVM). Mostre como exemplo para estudar, com aviso, e explique isso a ele se pedir "as melhores".
 
 ## Ideias que ficaram para depois
 - Importar o extrato do banco (OFX/CSV).
