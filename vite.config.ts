@@ -37,6 +37,8 @@ export default defineConfig({
         // guarda todo o app no aparelho para funcionar offline
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        // o Radar de Confluências (pasta sinais/) é outro app: o service worker do Giro não deve capturá-lo
+        navigateFallbackDenylist: [/\/sinais\//],
       },
     }),
   ],
