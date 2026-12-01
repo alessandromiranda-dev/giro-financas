@@ -32,6 +32,9 @@ jobs:
       # Radar de Confluências: app separado, só arquivos estáticos
       - run: node --test sinais/teste.mjs
       - run: cp -r sinais dist/sinais && rm dist/sinais/teste.mjs
+      # Arena de Estratégias: simulador estático
+      - run: node --test arena/teste.mjs
+      - run: cp -r arena dist/arena && rm dist/arena/teste.mjs
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
