@@ -4,6 +4,8 @@ Web app para registrar o giro do seu dinheiro e receber orientações práticas.
 
 📖 **Guia completo, em linguagem simples: [docs/PASSO-A-PASSO.md](docs/PASSO-A-PASSO.md)**
 
+📡 Neste repositório também está o **[Radar de Confluências](sinais/README.md)** (app separado de sinais M1/M5 para forex e BTC).
+
 
 - **Lançamentos:** receitas e despesas por categoria, com recorrência mensal.
 - **Painel:** sobra do mês, gráfico dos últimos 6 meses, gastos por categoria e alertas.
