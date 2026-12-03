@@ -78,7 +78,12 @@ npm run build:android    # CAPACITOR=1: build sem service worker + cap sync andr
 - **GitHub nesta conta:** as ferramentas MCP do GitHub foram desativadas; use `gh api` (REST), porque os comandos `gh pr` e `gh release` não funcionam aqui. Exemplos:
   - abrir PR: `gh api repos/cabousb/hello-world/pulls -f title=… -f head=<branch> -f base=master -f body=…`;
   - merge: `gh api -X PUT repos/cabousb/hello-world/pulls/<n>/merge -f merge_method=merge -f sha=<head>`;
-  - CI: `gh api repos/cabousb/hello-world/commits/<sha>/check-runs`.
+  - CI: `gh api repos/cabousb/hello-world/commits/<sha>/check-runs`;
+  - alertas de segurança: `gh api 'repos/cabousb/hello-world/dependabot/alerts?state=open'`.
+- **`overrides` no `package.json`:** forçam versões corrigidas de dependências indiretas que o pacote do meio ainda não aceita.
+  - `workbox-build → glob ^14.0.2`;
+  - `@capacitor/cli → tar ^8.0.2`: 16 alertas de dezembro de 2026; até o `@capacitor/cli` 9 pede `tar ^7`. O CLI só usa `tar.extract`, e o modelo Android extraído com o `tar` 8 é idêntico ao do 7.
+  - Quando o pacote do meio passar a aceitar a versão nova, o override pode sair: confira com `npm ls <pacote>`.
 
 ## Como trabalhar neste repositório
 1. Rode `git fetch origin master` e crie a branch a partir de `origin/master`, porque outras sessões também publicam. Faça a mudança e escreva ou ajuste os testes em `src/domain`.
@@ -97,6 +102,7 @@ npm run build:android    # CAPACITOR=1: build sem service worker + cap sync andr
 - **Medir antes de afirmar:** um "27 passos" era na verdade 25. Conte pela saída do script.
 - **APIs externas:** confira o CORS (`access-control-allow-origin`) e se o host está liberado na rede do ambiente antes de escrever o código.
 - **Assinatura do APK:** o `keytool -printcert -jarfile` não lê a assinatura v2. Use `scripts/cert-apk.py`.
+- **Dependabot reabre:** um `npm audit` limpo hoje não garante amanhã. Falhas novas abrem alertas novos (foi o que aconteceu com o `tar`). Quando ele perguntar dos alertas, liste-os com `gh api` em vez de só rodar o `npm audit`.
 - **Investimentos:** recomendar ação ou FII específico é atividade regulada (CVM). Mostre como exemplo para estudar, com aviso, e explique isso a ele se pedir "as melhores".
 
 ## Ideias que ficaram para depois

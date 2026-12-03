@@ -39,6 +39,9 @@
   "overrides": {
     "workbox-build": {
       "glob": "^14.0.2"
+    },
+    "@capacitor/cli": {
+      "tar": "^8.0.2"
     }
   }
 }
