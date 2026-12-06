@@ -11,7 +11,7 @@ const out = process.argv[2] || '.';
   let falhas = 0;
   const ok = (c, m) => { if (!c) falhas++; console.log(c ? 'OK  ' : 'FALHA', m); };
   const vis = (t, o) => p.getByText(t, o).first().isVisible().catch(() => false);
-  const base = process.env.GIRO_URL || 'http://localhost:4173/hello-world/';
+  const base = process.env.GIRO_URL || 'http://localhost:4173/giro-financas/';
   // prazo daqui a 10 meses (contando este), dia 15
   const d = new Date(); d.setDate(15); d.setMonth(d.getMonth() + 9);
   const prazo = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-15`;

@@ -10,7 +10,7 @@ const out = process.argv[2] || '.';
   let falhas = 0;
   const ok = (c, m) => { if (!c) falhas++; console.log(c ? 'OK  ' : 'FALHA', m); };
   const vis = (t, o) => p.getByText(t, o).first().isVisible().catch(() => false);
-  const base = process.env.GIRO_URL || 'http://localhost:4173/hello-world/';
+  const base = process.env.GIRO_URL || 'http://localhost:4173/giro-financas/';
 
   // datas no mês atual, para aparecerem em Lançamentos
   const hoje = new Date();

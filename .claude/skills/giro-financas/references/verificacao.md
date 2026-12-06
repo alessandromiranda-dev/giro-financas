@@ -8,7 +8,7 @@ bash .claude/skills/giro-financas/scripts/verificar.sh /tmp/giro-verificacao
 ```
 O script faz, nesta ordem:
 - `npm test` e `tsc -b`;
-- o build do site (`BASE_PATH=/hello-world/`), conferindo o `sw.js` e o aviso de 500 kB;
+- o build do site (`BASE_PATH=/giro-financas/`), conferindo o `sw.js` e o aviso de 500 kB;
 - as baterias no navegador contra o `vite preview`;
 - os prints no claro e no escuro;
 - o build do Android (`CAPACITOR=1`, sem `sw.js`) e o `teste-nativo`.
@@ -45,7 +45,7 @@ Se você acrescentar passos a uma bateria, atualize esta tabela.
 | `simular-atualizacao.sh` | Abre a versão A, publica a B, "volta para a tela" e confere que o app se atualizou sozinho |
 | `cert-apk.py <apk>` | SHA-256 do certificado de assinatura v2 do APK (o `keytool` não lê a v2) |
 
-O endereço é configurado por `GIRO_URL`. Por padrão, as baterias usam `http://localhost:4173/hello-world/`; suba o servidor com `npx vite preview --port 4173 --base /hello-world/`.
+O endereço é configurado por `GIRO_URL`. Por padrão, as baterias usam `http://localhost:4173/giro-financas/`; suba o servidor com `npx vite preview --port 4173 --base /giro-financas/`.
 
 ## Olhar os prints
 Leia os PNGs gerados com a ferramenta de leitura de imagens. Confira no celular e no computador, nos modos claro e escuro. Erros já pegos assim:
@@ -58,14 +58,14 @@ Para mostrar ao Alessandro, monte uma imagem lado a lado com o PIL e envie com `
 
 ## Conferir o APK publicado
 ```bash
-curl -sSL -o /tmp/giro.apk https://github.com/cabousb/hello-world/releases/download/android-latest/giro.apk
+curl -sSL -o /tmp/giro.apk https://github.com/cabousb/giro-financas/releases/download/android-latest/giro.apk
 python3 .claude/skills/giro-financas/scripts/cert-apk.py /tmp/giro.apk
 keytool -list -v -keystore android/app/giro-debug.keystore -storepass giro-debug -alias giro | grep SHA256
 ```
 Os dois SHA-256 precisam ser iguais: `14:CD:C1:E6:…:8F:38:C7`. Se forem diferentes, o Android vai recusar atualizar o app.
 
 ## Conferir o site no ar
-O site no ar é `https://cabousb.github.io/hello-world/`, e o host `cabousb.github.io` precisa estar liberado na rede do ambiente. Compare o `assets/index-*.js` do `index.html` publicado com o da branch `gh-pages`:
+O site no ar é `https://cabousb.github.io/giro-financas/`, e o host `cabousb.github.io` precisa estar liberado na rede do ambiente. Compare o `assets/index-*.js` do `index.html` publicado com o da branch `gh-pages`:
 ```bash
 git fetch origin gh-pages
 git show FETCH_HEAD:index.html | grep -o 'assets/index-[^"]*'

@@ -24,14 +24,14 @@ else linha "testes" "FALHOU (veja $SAIDA/testes.txt)"; falhou=1; fi
 
 echo "== Build do site (GitHub Pages)"
 rm -rf dist
-if BASE_PATH=/hello-world/ npx vite build >"$SAIDA/build-site.txt" 2>&1 && [ -f dist/sw.js ]; then
+if BASE_PATH=/giro-financas/ npx vite build >"$SAIDA/build-site.txt" 2>&1 && [ -f dist/sw.js ]; then
   linha "build do site" "ok (com sw.js)"
   grep -q "500 kB" "$SAIDA/build-site.txt" && linha "" "aviso: algum arquivo passou de 500 kB"
 else linha "build do site" "FALHOU (veja $SAIDA/build-site.txt)"; falhou=1; fi
 
-npx vite preview --port 4173 --strictPort --base /hello-world/ >/dev/null 2>&1 & PIDS+=($!)
-esperar http://localhost:4173/hello-world/
-export GIRO_URL=http://localhost:4173/hello-world/
+npx vite preview --port 4173 --strictPort --base /giro-financas/ >/dev/null 2>&1 & PIDS+=($!)
+esperar http://localhost:4173/giro-financas/
+export GIRO_URL=http://localhost:4173/giro-financas/
 BATERIAS=(teste-interacao teste-tema teste-metas teste-importar)
 [ -z "${SEM_INTERNET:-}" ] && BATERIAS+=(teste-investir)
 for t in "${BATERIAS[@]}"; do
@@ -54,7 +54,7 @@ if CAPACITOR=1 npx vite build >"$SAIDA/build-android.txt" 2>&1 && [ ! -f dist/sw
   parar
 else linha "build do Android" "FALHOU (veja $SAIDA/build-android.txt)"; falhou=1; fi
 # deixa dist/ como o build do site, que é o padrão
-BASE_PATH=/hello-world/ npx vite build >/dev/null 2>&1
+BASE_PATH=/giro-financas/ npx vite build >/dev/null 2>&1
 
 echo
 if [ $falhou -eq 0 ]; then echo "Tudo certo."; else echo "Algo falhou: veja os arquivos em $SAIDA"; fi

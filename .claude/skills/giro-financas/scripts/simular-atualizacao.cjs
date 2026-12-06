@@ -9,12 +9,12 @@ const S = process.argv[2];
   const p = ctx.pages()[0] ?? await ctx.newPage();
   let recargas = 0; p.on('load', () => recargas++);
   const versao = async () => ((await p.locator('aside').innerText().catch(() => '')).includes('pessoais v2') ? 'B' : 'A');
-  await p.goto(process.env.GIRO_URL || 'http://localhost:4181/hello-world/'); await p.waitForTimeout(1500);
+  await p.goto(process.env.GIRO_URL || 'http://localhost:4181/giro-financas/'); await p.waitForTimeout(1500);
   await p.evaluate(async () => { await navigator.serviceWorker.ready; });
   await p.reload(); await p.waitForTimeout(1000);
   console.log('aberto na versão:', await versao(), '| controlada pelo SW:', await p.evaluate(() => !!navigator.serviceWorker.controller));
 
-  execSync(`rm -rf ${S}/site2/hello-world && cp -r ${S}/dist-b ${S}/site2/hello-world`);
+  execSync(`rm -rf ${S}/site2/giro-financas && cp -r ${S}/dist-b ${S}/site2/giro-financas`);
   await p.waitForTimeout(1500);
   console.log('site publicou B; sem voltar para a tela, continua em:', await versao());
   const antes = recargas;

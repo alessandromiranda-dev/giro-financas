@@ -1,8 +1,8 @@
 // Grava dados de exemplo no app e tira prints de todas as telas (celular e computador).
-// Uso: GIRO_URL=http://localhost:4173/hello-world/ [ESCURO=1] node seed-e-prints.cjs <pasta-saida>
+// Uso: GIRO_URL=http://localhost:4173/giro-financas/ [ESCURO=1] node seed-e-prints.cjs <pasta-saida>
 const { chromium, devices } = require('playwright');
 const out = process.argv[2] || '.';
-const base = process.env.GIRO_URL || 'http://localhost:4173/hello-world/';
+const base = process.env.GIRO_URL || 'http://localhost:4173/giro-financas/';
 const esquema = process.env.ESCURO ? 'dark' : 'light';
 const hoje = new Date(); const m = (d) => { const x = new Date(hoje.getFullYear(), hoje.getMonth() - d, 1); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`; };
 const L = [];

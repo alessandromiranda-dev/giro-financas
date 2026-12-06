@@ -10,7 +10,7 @@ const out = process.argv[2] || '.';
   p.on('dialog', d => d.accept());
   let falhas = 0;
   const ok = (cond, msg) => { if (!cond) falhas++; console.log(cond ? 'OK  ' : 'FALHA', msg); };
-  const base = process.env.GIRO_URL || 'http://localhost:4173/hello-world/';
+  const base = process.env.GIRO_URL || 'http://localhost:4173/giro-financas/';
 
   // banco vazio -> boas-vindas
   await p.goto(base); await p.waitForTimeout(800);

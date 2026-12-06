@@ -11,7 +11,7 @@ const out = process.argv[2] || '.';
   const ok = (c, m) => { if (!c) falhas++; console.log(c ? 'OK  ' : 'FALHA', m); };
   const escuro = () => p.evaluate(() => document.documentElement.classList.contains('dark'));
   const corBarra = () => p.evaluate(() => document.querySelector('meta[name="theme-color"]').content);
-  const base = process.env.GIRO_URL || 'http://localhost:4173/hello-world/';
+  const base = process.env.GIRO_URL || 'http://localhost:4173/giro-financas/';
 
   await p.goto(base); await p.waitForTimeout(600);
   ok(!(await escuro()), 'sistema claro + Automático = claro');

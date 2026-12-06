@@ -1,6 +1,6 @@
 # Recriar o Giro do zero (guia de estudo)
 
-Como o Giro foi construído, na ordem em que aconteceu (PR #1 a #9 em cabousb/hello-world). Cada etapa tem:
+Como o Giro foi construído, na ordem em que aconteceu (PR #1 a #9 em cabousb/giro-financas). Cada etapa tem:
 - **o objetivo**;
 - **os comandos** principais;
 - **os arquivos** do repositório para ler, que são a "resposta" pronta;
@@ -65,12 +65,12 @@ npm install -D vite-plugin-pwa
 **Arquivos para ler:**
 - `vite.config.ts`: `VitePWA` com o manifest, os ícones e o `globPatterns` do Workbox.
 - `src/components/Pwa.tsx`: o botão Instalar e o aviso de "pronto offline".
-- `.github/workflows/deploy.yml`: testa, faz o build com `BASE_PATH=/hello-world/` e publica na branch `gh-pages`.
+- `.github/workflows/deploy.yml`: testa, faz o build com `BASE_PATH=/giro-financas/` e publica na branch `gh-pages`.
 
 **Conceitos:**
 - **Service worker:** um script que guarda os arquivos do app no aparelho (precache) e responde mesmo offline.
 - **Manifest:** nome, ícones e cores do app instalado.
-- **Base path:** o site fica em `/hello-world/`, então o build precisa saber disso.
+- **Base path:** o site fica em `/giro-financas/`, então o build precisa saber disso.
 
 **Exercício:** mude a cor `theme_color` do manifest, publique e veja a barra do celular mudar.
 

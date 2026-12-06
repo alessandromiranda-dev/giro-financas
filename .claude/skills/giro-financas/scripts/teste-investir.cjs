@@ -10,7 +10,7 @@ const out = process.argv[2] || '.';
   let falhas = 0;
   const ok = (c, m) => { if (!c) falhas++; console.log(c ? 'OK  ' : 'FALHA', m); };
   const vis = (t, o) => p.getByText(t, o).first().isVisible().catch(() => false);
-  const base = process.env.GIRO_URL || 'http://localhost:4173/hello-world/';
+  const base = process.env.GIRO_URL || 'http://localhost:4173/giro-financas/';
   const m = (k) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - k); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 
   await p.goto(base); await p.waitForTimeout(600);

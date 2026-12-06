@@ -1,11 +1,32 @@
 # 💸 Giro: Finanças Pessoais
 
-Web app para registrar o giro do seu dinheiro e receber orientações práticas.
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-offline-5A0FC8?logo=pwa&logoColor=white)
+![Android](https://img.shields.io/badge/Android-Capacitor-3DDC84?logo=android&logoColor=white)
+![Testes](https://img.shields.io/badge/testes-Vitest-6E9F18?logo=vitest&logoColor=white)
 
-📖 **Guia completo, em linguagem simples: [docs/PASSO-A-PASSO.md](docs/PASSO-A-PASSO.md)**
+App de finanças pessoais para registrar o giro do dinheiro e receber orientações práticas: quanto sobrou, qual dívida pagar primeiro, onde aplicar a sobra e como resolver pendências no SPC/Serasa.
 
-📡 Neste repositório também está o **[Radar de Confluências](sinais/README.md)** (app separado de sinais M1/M5 para forex e BTC).
+🔗 **Demo:** https://cabousb.github.io/giro-financas/ · 📱 **APK Android:** [baixar](https://github.com/cabousb/giro-financas/releases/download/android-latest/giro.apk) · 📖 **Guia:** [docs/PASSO-A-PASSO.md](docs/PASSO-A-PASSO.md)
 
+<p align="center">
+  <img src="docs/img/painel-desktop.png" alt="Painel do Giro no computador" width="68%">
+  &nbsp;
+  <img src="docs/img/painel-celular.png" alt="Painel do Giro no celular" width="24%">
+</p>
+
+## O que eu pratiquei neste projeto
+
+- **Front-end moderno:** React + TypeScript com Vite, Tailwind CSS, rotas e gráficos (Recharts), tema claro/escuro.
+- **Lógica de negócio testada:** regras financeiras isoladas em `src/domain/` e cobertas por testes com Vitest (65 testes).
+- **Dados offline:** banco local no navegador com IndexedDB (Dexie), migração de versões e backup em JSON.
+- **App instalável:** PWA com service worker (Workbox) e app Android nativo com Capacitor.
+- **CI/CD:** GitHub Actions testa, compila e publica o site no GitHub Pages e gera o APK a cada push.
+
+## Funcionalidades
 
 - **Lançamentos:** receitas e despesas por categoria, com recorrência mensal.
 - **Painel:** sobra do mês, gráfico dos últimos 6 meses, gastos por categoria e alertas.
@@ -22,7 +43,7 @@ Web app para registrar o giro do seu dinheiro e receber orientações práticas.
 
 O Giro é um **PWA** (Progressive Web App): instala direto pelo navegador, ganha ícone próprio, abre em tela cheia e **funciona sem internet**. Depois de publicado, o endereço é:
 
-**https://cabousb.github.io/hello-world/**
+**https://cabousb.github.io/giro-financas/**
 
 | Aparelho | Como instalar |
 |---|---|
@@ -41,7 +62,7 @@ Se o site não abrir, confira em **Settings → Pages** se a fonte é **Deploy f
 Além do PWA, o Giro também existe como app Android de verdade, gerado com [Capacitor](https://capacitorjs.com/).
 
 **Para instalar no celular:**
-1. No Android, abra **https://github.com/cabousb/hello-world/releases/download/android-latest/giro.apk** e baixe o arquivo.
+1. No Android, abra **https://github.com/cabousb/giro-financas/releases/download/android-latest/giro.apk** e baixe o arquivo.
 2. Abra o `giro.apk` baixado. Na primeira vez o Android pede para **permitir instalar apps desta fonte** (do Chrome ou do gerenciador de arquivos): permita e volte.
 3. Toque em **Instalar**. Para atualizar, baixe o APK de novo e instale por cima: os dados continuam.
 

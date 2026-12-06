@@ -1,7 +1,7 @@
 # Gera o app Android (APK) do Giro com Capacitor.
 # - Em pull requests: confere que o APK compila e deixa o arquivo para baixar (artifact).
 # - Na master: também atualiza a release "android-latest", com um link fixo para baixar no celular:
-#   https://github.com/cabousb/hello-world/releases/download/android-latest/giro.apk
+#   https://github.com/cabousb/giro-financas/releases/download/android-latest/giro.apk
 name: App Android
 
 on:

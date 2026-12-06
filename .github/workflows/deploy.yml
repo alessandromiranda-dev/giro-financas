@@ -29,19 +29,6 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-      # Radar de Confluências: app separado, só arquivos estáticos
-      - run: node --test sinais/teste.mjs
-      - run: cp -r sinais dist/sinais && rm dist/sinais/teste.mjs
-      # Arena de Estratégias: simulador estático
-      - run: node --test arena/teste.mjs
-      - run: cp -r arena dist/arena && rm dist/arena/teste.mjs
-      # Versão no endereço de cada arquivo: a página nova nunca roda com código velho do cache
-      - name: Versiona os arquivos da Arena
-        run: |
-          V=${GITHUB_SHA::8}
-          sed -i "s#from '\(\./[a-z]*\.js\)'#from '\1?v=$V'#" dist/arena/js/*.js
-          sed -i "s#src=\"js/app.js\"#src=\"js/app.js?v=$V\"#; s#href=\"style.css\"#href=\"style.css?v=$V\"#" dist/arena/index.html
-          grep -c "?v=$V" dist/arena/index.html dist/arena/js/app.js dist/arena/js/deriv.js
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

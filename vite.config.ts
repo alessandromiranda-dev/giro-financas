@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// No GitHub Pages o site fica em https://<usuario>.github.io/hello-world/
+// No GitHub Pages o site fica em https://<usuario>.github.io/giro-financas/
 // O workflow de deploy define BASE_PATH; localmente usamos a raiz.
 const base = process.env.BASE_PATH ?? '/';
 
