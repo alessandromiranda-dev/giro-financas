@@ -58,14 +58,14 @@ Para mostrar ao Alessandro, monte uma imagem lado a lado com o PIL e envie com `
 
 ## Conferir o APK publicado
 ```bash
-curl -sSL -o /tmp/giro.apk https://github.com/cabousb/giro-financas/releases/download/android-latest/giro.apk
+curl -sSL -o /tmp/giro.apk https://github.com/alessandromiranda-dev/giro-financas/releases/download/android-latest/giro.apk
 python3 .claude/skills/giro-financas/scripts/cert-apk.py /tmp/giro.apk
 keytool -list -v -keystore android/app/giro-debug.keystore -storepass giro-debug -alias giro | grep SHA256
 ```
 Os dois SHA-256 precisam ser iguais: `14:CD:C1:E6:…:8F:38:C7`. Se forem diferentes, o Android vai recusar atualizar o app.
 
 ## Conferir o site no ar
-O site no ar é `https://cabousb.github.io/giro-financas/`, e o host `cabousb.github.io` precisa estar liberado na rede do ambiente. Compare o `assets/index-*.js` do `index.html` publicado com o da branch `gh-pages`:
+O site no ar é `https://alessandromiranda-dev.github.io/giro-financas/`, e o host `alessandromiranda-dev.github.io` precisa estar liberado na rede do ambiente. Compare o `assets/index-*.js` do `index.html` publicado com o da branch `gh-pages`:
 ```bash
 git fetch origin gh-pages
 git show FETCH_HEAD:index.html | grep -o 'assets/index-[^"]*'

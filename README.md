@@ -10,7 +10,7 @@
 
 App de finanças pessoais para registrar o giro do dinheiro e receber orientações práticas: quanto sobrou, qual dívida pagar primeiro, onde aplicar a sobra e como resolver pendências no SPC/Serasa.
 
-🔗 **Demo:** https://cabousb.github.io/giro-financas/ · 📱 **APK Android:** [baixar](https://github.com/cabousb/giro-financas/releases/download/android-latest/giro.apk) · 📖 **Guia:** [docs/PASSO-A-PASSO.md](docs/PASSO-A-PASSO.md)
+🔗 **Demo:** https://alessandromiranda-dev.github.io/giro-financas/ · 📱 **APK Android:** [baixar](https://github.com/alessandromiranda-dev/giro-financas/releases/download/android-latest/giro.apk) · 📖 **Guia:** [docs/PASSO-A-PASSO.md](docs/PASSO-A-PASSO.md)
 
 <p align="center">
   <img src="docs/img/painel-desktop.png" alt="Painel do Giro no computador" width="68%">
@@ -43,7 +43,7 @@ App de finanças pessoais para registrar o giro do dinheiro e receber orientaç�
 
 O Giro é um **PWA** (Progressive Web App): instala direto pelo navegador, ganha ícone próprio, abre em tela cheia e **funciona sem internet**. Depois de publicado, o endereço é:
 
-**https://cabousb.github.io/giro-financas/**
+**https://alessandromiranda-dev.github.io/giro-financas/**
 
 | Aparelho | Como instalar |
 |---|---|
@@ -62,7 +62,7 @@ Se o site não abrir, confira em **Settings → Pages** se a fonte é **Deploy f
 Além do PWA, o Giro também existe como app Android de verdade, gerado com [Capacitor](https://capacitorjs.com/).
 
 **Para instalar no celular:**
-1. No Android, abra **https://github.com/cabousb/giro-financas/releases/download/android-latest/giro.apk** e baixe o arquivo.
+1. No Android, abra **https://github.com/alessandromiranda-dev/giro-financas/releases/download/android-latest/giro.apk** e baixe o arquivo.
 2. Abra o `giro.apk` baixado. Na primeira vez o Android pede para **permitir instalar apps desta fonte** (do Chrome ou do gerenciador de arquivos): permita e volte.
 3. Toque em **Instalar**. Para atualizar, baixe o APK de novo e instale por cima: os dados continuam.
 

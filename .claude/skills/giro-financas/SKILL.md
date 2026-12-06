@@ -1,6 +1,6 @@
 ---
 name: giro-financas
-description: "Use quando o Alessandro falar do Giro, do app de finanças pessoais dele, de lançamentos, dívidas, sobras, metas, trilha de investimentos, SPC/Serasa ou guia jurídico no app, ou de instalar, publicar, atualizar, gerar APK, testar no navegador, estudar como o app foi feito (recriar do zero) ou mexer no código do repositório cabousb/giro-financas."
+description: "Use quando o Alessandro falar do Giro, do app de finanças pessoais dele, de lançamentos, dívidas, sobras, metas, trilha de investimentos, SPC/Serasa ou guia jurídico no app, ou de instalar, publicar, atualizar, gerar APK, testar no navegador, estudar como o app foi feito (recriar do zero) ou mexer no código do repositório alessandromiranda-dev/giro-financas."
 ---
 
 # Giro: app de finanças pessoais (Alessandro)
@@ -8,9 +8,9 @@ description: "Use quando o Alessandro falar do Giro, do app de finanças pessoai
 Responda sempre em português do Brasil, de forma curta e sem jargão. Ele é estudante de programação, costuma ler pelo celular e prefere que **eu faça por ele** (merge, publicação etc.) a receber instruções técnicas. Quando ele precisar fazer algo, dê passos numerados, dizendo onde clicar.
 
 ## Links
-- App publicado (PWA): https://cabousb.github.io/giro-financas/
-- APK Android (link fixo, sempre a última versão): https://github.com/cabousb/giro-financas/releases/download/android-latest/giro.apk
-- Repositório: https://github.com/cabousb/giro-financas (público, branch principal **`master`**)
+- App publicado (PWA): https://alessandromiranda-dev.github.io/giro-financas/
+- APK Android (link fixo, sempre a última versão): https://github.com/alessandromiranda-dev/giro-financas/releases/download/android-latest/giro.apk
+- Repositório: https://github.com/alessandromiranda-dev/giro-financas (público, branch principal **`master`**)
 - Passo a passo para ele: `docs/PASSO-A-PASSO.md`
 
 ## Mapa da skill
@@ -76,10 +76,10 @@ npm run build:android    # CAPACITOR=1: build sem service worker + cap sync andr
 - **Ícones:** `public/` tem os do PWA (verde `#047857`, cifrão com seta de "giro") e `assets/` tem os de origem do Android (`npx @capacitor/assets generate --android --iconBackgroundColor '#047857'`).
 - **Atualização do PWA:** com `autoUpdate`, o app procura versão nova a cada hora e sempre que volta para a tela.
 - **GitHub nesta conta:** as ferramentas MCP do GitHub foram desativadas; use `gh api` (REST), porque os comandos `gh pr` e `gh release` não funcionam aqui. Exemplos:
-  - abrir PR: `gh api repos/cabousb/giro-financas/pulls -f title=… -f head=<branch> -f base=master -f body=…`;
-  - merge: `gh api -X PUT repos/cabousb/giro-financas/pulls/<n>/merge -f merge_method=merge -f sha=<head>`;
-  - CI: `gh api repos/cabousb/giro-financas/commits/<sha>/check-runs`;
-  - alertas de segurança: `gh api 'repos/cabousb/giro-financas/dependabot/alerts?state=open'`.
+  - abrir PR: `gh api repos/alessandromiranda-dev/giro-financas/pulls -f title=… -f head=<branch> -f base=master -f body=…`;
+  - merge: `gh api -X PUT repos/alessandromiranda-dev/giro-financas/pulls/<n>/merge -f merge_method=merge -f sha=<head>`;
+  - CI: `gh api repos/alessandromiranda-dev/giro-financas/commits/<sha>/check-runs`;
+  - alertas de segurança: `gh api 'repos/alessandromiranda-dev/giro-financas/dependabot/alerts?state=open'`.
 - **`overrides` no `package.json`:** forçam versões corrigidas de dependências indiretas que o pacote do meio ainda não aceita.
   - `workbox-build → glob ^14.0.2`;
   - `@capacitor/cli → tar ^8.0.2`: 16 alertas de dezembro de 2026; até o `@capacitor/cli` 9 pede `tar ^7`. O CLI só usa `tar.extract`, e o modelo Android extraído com o `tar` 8 é idêntico ao do 7.

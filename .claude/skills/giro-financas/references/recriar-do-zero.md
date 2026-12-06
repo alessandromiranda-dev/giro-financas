@@ -1,6 +1,6 @@
 # Recriar o Giro do zero (guia de estudo)
 
-Como o Giro foi construído, na ordem em que aconteceu (PR #1 a #9 em cabousb/giro-financas). Cada etapa tem:
+Como o Giro foi construído, na ordem em que aconteceu (PR #1 a #9 em alessandromiranda-dev/giro-financas). Cada etapa tem:
 - **o objetivo**;
 - **os comandos** principais;
 - **os arquivos** do repositório para ler, que são a "resposta" pronta;

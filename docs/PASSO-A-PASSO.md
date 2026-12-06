@@ -8,9 +8,9 @@ Guia simples para instalar e usar o Giro e continuar o desenvolvimento dele.
 
 | O quê | Link |
 |---|---|
-| **App (computador e celular)** | https://cabousb.github.io/giro-financas/ |
-| **App Android (APK)** | https://github.com/cabousb/giro-financas/releases/download/android-latest/giro.apk |
-| Código do app | https://github.com/cabousb/giro-financas |
+| **App (computador e celular)** | https://alessandromiranda-dev.github.io/giro-financas/ |
+| **App Android (APK)** | https://github.com/alessandromiranda-dev/giro-financas/releases/download/android-latest/giro.apk |
+| Código do app | https://github.com/alessandromiranda-dev/giro-financas |
 
 ---
 
@@ -18,7 +18,7 @@ Guia simples para instalar e usar o Giro e continuar o desenvolvimento dele.
 
 ### 💻 No computador (Windows, Mac ou Linux)
 1. Abra o **Google Chrome** ou o **Microsoft Edge**.
-2. Entre em **https://cabousb.github.io/giro-financas/**
+2. Entre em **https://alessandromiranda-dev.github.io/giro-financas/**
 3. Clique no botão **Instalar**, no topo do app. Se ele não aparecer, clique no ícone de **monitor com setinha** no canto direito da barra de endereço.
 4. Clique em **Instalar** na janelinha que aparecer.
 5. O Giro aparece no menu Iniciar e na área de trabalho. Daí em diante, abra pelo ícone.
@@ -98,7 +98,7 @@ As duas conversas com o Claude construíram o app nesta ordem:
 
 ## 6. Como pedir mudanças novas ao Claude
 
-1. Abra uma conversa nova no **Claude Code** com o repositório **cabousb/giro-financas**.
+1. Abra uma conversa nova no **Claude Code** com o repositório **alessandromiranda-dev/giro-financas**.
 2. Peça o que quiser, por exemplo: *"adiciona importação de extrato do banco no Giro"*.
 3. O Claude carrega sozinho a skill **giro-financas** (em `.claude/skills/giro-financas/`), que tem todo o histórico e as regras do app. Você não precisa explicar tudo de novo.
 4. Antes de publicar, ele roda o **verificador**, que testa o app inteiro no navegador (celular e computador, claro e escuro). Para rodar você mesmo, na pasta do projeto:
