@@ -12,6 +12,8 @@ App de finanças pessoais para registrar o giro do dinheiro e receber orientaç�
 
 🔗 **Demo:** https://alessandromiranda-dev.github.io/giro-financas/ · 📱 **APK Android:** [baixar](https://github.com/alessandromiranda-dev/giro-financas/releases/download/android-latest/giro.apk) · 📖 **Guia:** [docs/PASSO-A-PASSO.md](docs/PASSO-A-PASSO.md)
 
+> Feito com ajuda de IA (Claude Code): eu defini as regras, revisei e testei.
+
 <p align="center">
   <img src="docs/img/painel-desktop.png" alt="Painel do Giro no computador" width="68%">
   &nbsp;
@@ -39,42 +41,12 @@ App de finanças pessoais para registrar o giro do dinheiro e receber orientaç�
 > Os dados ficam **somente no seu navegador** (IndexedDB). Nada é enviado para servidores.
 > O conteúdo jurídico e financeiro é educativo e **não substitui advogado nem consultor**.
 
-## 📲 Instalar no celular e no computador
+## 📲 Instalar
 
-O Giro é um **PWA** (Progressive Web App): instala direto pelo navegador, ganha ícone próprio, abre em tela cheia e **funciona sem internet**. Depois de publicado, o endereço é:
+- **Celular ou computador:** abra a [demo](https://alessandromiranda-dev.github.io/giro-financas/) e toque em **Instalar** (no iPhone, pelo Safari: Compartilhar → Adicionar à Tela de Início).
+- **Android:** baixe o [APK](https://github.com/alessandromiranda-dev/giro-financas/releases/download/android-latest/giro.apk) e instale.
 
-**https://alessandromiranda-dev.github.io/giro-financas/**
-
-| Aparelho | Como instalar |
-|---|---|
-| **Android** (Chrome) | Abra o link → toque em **Instalar** no topo (ou menu ⋮ → *Instalar app*). Ou use o [app Android](#-app-android-apk). |
-| **iPhone / iPad** (Safari) | Abra o link no **Safari** → **Compartilhar** (□↑) → **Adicionar à Tela de Início**. |
-| **Windows / Mac / Linux** (Chrome ou Edge) | Abra o link → clique em **Instalar** ou no ícone de instalar na barra de endereço. |
-
-Os dados ficam salvos **em cada aparelho**, separadamente. Para levar os dados de um aparelho para outro, use **Backup → Exportar** em um e **Importar** no outro.
-
-### Publicação
-A cada push na `master`, o workflow `.github/workflows/deploy.yml` testa, compila e grava o site na branch `gh-pages`, que o GitHub Pages publica automaticamente.
-Se o site não abrir, confira em **Settings → Pages** se a fonte é **Deploy from a branch → `gh-pages` / root**.
-
-## 🤖 App Android (APK)
-
-Além do PWA, o Giro também existe como app Android de verdade, gerado com [Capacitor](https://capacitorjs.com/).
-
-**Para instalar no celular:**
-1. No Android, abra **https://github.com/alessandromiranda-dev/giro-financas/releases/download/android-latest/giro.apk** e baixe o arquivo.
-2. Abra o `giro.apk` baixado. Na primeira vez o Android pede para **permitir instalar apps desta fonte** (do Chrome ou do gerenciador de arquivos): permita e volte.
-3. Toque em **Instalar**. Para atualizar, baixe o APK de novo e instale por cima: os dados continuam.
-
-O app guarda os dados **separado** do PWA. Para levar seus dados, use **Backup → Exportar** no PWA e **Importar** no app.
-
-**Como o APK é feito:** o workflow `.github/workflows/android.yml` roda `npm run build:android` (o mesmo build do site, sem service worker, copiado para `android/`) e compila com Gradle.
-- Em pull requests, o APK fica disponível como *artifact* do workflow.
-- Na `master`, ele também é publicado na release `android-latest`, que é o link acima.
-
-**Assinatura:** o APK é assinado com uma chave de desenvolvimento versionada em `android/app/giro-debug.keystore`, com senha pública. Assim todas as versões têm a mesma assinatura e o Android aceita atualizar. Para publicar na **Play Store**, gere uma chave própria, guarde-a nos *Secrets* do GitHub e use um build `release` assinado com ela.
-
-**Ícones:** as imagens de origem estão em `assets/`. Para gerar de novo: `npx @capacitor/assets generate --android --iconBackgroundColor '#047857'`.
+O passo a passo completo, o backup entre aparelhos e os detalhes de como o APK é gerado estão no [guia](docs/PASSO-A-PASSO.md).
 
 ## Como rodar
 

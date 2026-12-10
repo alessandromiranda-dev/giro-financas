@@ -137,3 +137,20 @@ Quer aprender fazendo? O guia **[recriar-do-zero.md](../.claude/skills/giro-fina
 
 **Dica de estudo:** faça uma etapa por vez num projeto novo, compare com o código do Giro e só depois passe para a próxima.
 
+---
+
+## 8. Detalhes técnicos (publicação e APK)
+
+### Publicação do site
+A cada push na `master`, o workflow `.github/workflows/deploy.yml` testa, compila e grava o site na branch `gh-pages`, que o GitHub Pages publica automaticamente.
+Se o site não abrir, confira em **Settings → Pages** se a fonte é **Deploy from a branch → `gh-pages` / root**.
+
+### App Android (APK)
+
+**Como o APK é feito:** o workflow `.github/workflows/android.yml` roda `npm run build:android` (o mesmo build do site, sem service worker, copiado para `android/`) e compila com Gradle.
+- Em pull requests, o APK fica disponível como *artifact* do workflow.
+- Na `master`, ele também é publicado na release `android-latest`, que é o link do APK no item 1.
+
+**Assinatura:** o APK é assinado com uma chave de desenvolvimento versionada em `android/app/giro-debug.keystore`, com senha pública. Assim todas as versões têm a mesma assinatura e o Android aceita atualizar. Para publicar na **Play Store**, gere uma chave própria, guarde-a nos *Secrets* do GitHub e use um build `release` assinado com ela.
+
+**Ícones:** as imagens de origem estão em `assets/`. Para gerar de novo: `npx @capacitor/assets generate --android --iconBackgroundColor '#047857'`.
