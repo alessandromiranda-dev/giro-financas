@@ -12,7 +12,11 @@
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3",
+    "@capgo/capacitor-native-biometric": "^8.9.3",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "lucide-react": "^1.83.0",

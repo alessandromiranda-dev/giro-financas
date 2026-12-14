@@ -1,4 +1,5 @@
 import type { IdNivel } from '../content/trilha';
+import { brl } from './fluxo';
 
 export interface Requisito {
   texto: string;
@@ -28,7 +29,7 @@ export interface EntradaTrilha {
  * do que ganha) e o quiz do nível anterior aprovado. Se a base piorar, os níveis voltam a travar.
  */
 export function avaliarTrilha(e: EntradaTrilha): EstadoNivel[] {
-  const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const fmt = brl;
   const temMeta = e.metaReserva > 0;
   const reservaOk = temMeta && e.reservaAtual >= e.metaReserva;
   const base: Requisito[] = [

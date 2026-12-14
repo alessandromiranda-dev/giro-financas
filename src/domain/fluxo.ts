@@ -77,8 +77,12 @@ export function categoriasAcimaDaMedia(
   return resultado;
 }
 
+let discreto = false;
+/** Modo discreto: os valores em reais aparecem como "R$ ••••" em todas as telas. */
+export const definirDiscreto = (v: boolean) => { discreto = v; };
+
 export const brl = (v: number) =>
-  v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  discreto ? 'R$ ••••' : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 /** Converte o que a pessoa digitou ("1.234,56", "1234,56" ou "1234.56") em número. */
 export function lerValor(texto: string): number {

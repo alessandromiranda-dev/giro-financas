@@ -147,7 +147,7 @@ export function Painel({ aberto, onFechar, titulo, children }: { aberto: boolean
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-slate-200 md:hidden" />
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-slate-900">{titulo}</h2>
-          <button type="button" aria-label="Fechar" onClick={onFechar} className="rounded-full p-2 text-slate-500 hover:bg-slate-100">
+          <button type="button" aria-label="Fechar" data-fechar-painel onClick={onFechar} className="rounded-full p-2 text-slate-500 hover:bg-slate-100">
             <X size={20} />
           </button>
         </div>

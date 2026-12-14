@@ -24,6 +24,9 @@ No fim, deixa o `dist/` com o build do site e devolve o código 1 se algo falhar
 | teste-tema | 10 OK |
 | teste-metas | 19 OK |
 | teste-importar | 20 OK |
+| teste-ajustes | 14 OK |
+| teste-seguranca | 20 OK |
+| teste-nuvem | 14 OK |
 | teste-investir | 25 OK |
 | teste-nativo | 5 OK |
 
@@ -40,6 +43,9 @@ Se você acrescentar passos a uma bateria, atualize esta tabela.
 | `teste-tema.cjs` | Claro, Escuro e Automático, cor da barra, sem piscar ao abrir, acompanhar o sistema |
 | `teste-metas.cjs` | Fluxo completo de metas |
 | `teste-importar.cjs` | Importar extrato: OFX em Windows-1252, categorias, fatura desmarcada, importar, reimportar sem duplicar, arquivo inválido, CSV de cartão e inverter sinais |
+| `teste-ajustes.cjs` | Tela Ajustes no celular (via Mais) e no computador, seta ← de voltar no celular, tema, backup baixado como JSON válido, versão, e Android simulado (`window.androidBridge`) mostrando "App Android (APK)" e o texto certo no Backup |
+| `teste-seguranca.cjs` | Criar PIN (fraco e diferente recusados), travar e destravar, PIN errado, começar travado, travar ao voltar, 5 erros = espera, modo discreto, backup com senha (exportar criptografado, senha errada, importar) e "Esqueci o PIN" |
+| `teste-nuvem.cjs` | Sincronização com o Google simulado (o script responde `accounts.google.com` e `googleapis.com`): dois aparelhos, arquivo criptografado só na pasta do app, senha errada, junção sem duplicar, offline e volta da internet, desconectar |
 | `teste-investir.cjs` | Travas, quizzes, reserva por perfil, cotações, chave da brapi, falha de rede, dívida cara travando de novo |
 | `teste-nativo.cjs` | Build do Android: sem service worker e sem botão Instalar |
 | `simular-atualizacao.sh` | Abre a versão A, publica a B, "volta para a tela" e confere que o app se atualizou sozinho |
