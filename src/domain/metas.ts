@@ -1,6 +1,6 @@
 import type { Meta } from './tipos';
 import type { Insight } from './sobras';
-import { mesDe } from './fluxo';
+import { brl, mesDe } from './fluxo';
 
 export type SituacaoMeta = 'concluida' | 'atrasada' | 'no_prazo' | 'sem_prazo';
 
@@ -69,7 +69,7 @@ export function dicaMetas(e: { metas: Meta[]; sobraMensal: number; temDividaCara
   if (abertas.length === 0) return null;
   const precisa = totalPorMes(abertas, e.hoje);
   if (precisa === 0) return null;
-  const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const fmt = brl;
 
   if (e.temDividaCara) {
     return {

@@ -23,7 +23,7 @@ App de finanças pessoais para registrar o giro do dinheiro e receber orientaç�
 ## O que eu pratiquei neste projeto
 
 - **Front-end moderno:** React + TypeScript com Vite, Tailwind CSS, rotas e gráficos (Recharts), tema claro/escuro.
-- **Lógica de negócio testada:** regras financeiras isoladas em `src/domain/` e cobertas por testes com Vitest (65 testes).
+- **Lógica de negócio testada:** regras financeiras isoladas em `src/domain/` e cobertas por testes com Vitest (94 testes).
 - **Dados offline:** banco local no navegador com IndexedDB (Dexie), migração de versões e backup em JSON.
 - **App instalável:** PWA com service worker (Workbox) e app Android nativo com Capacitor.
 - **CI/CD:** GitHub Actions testa, compila e publica o site no GitHub Pages e gera o APK a cada push.

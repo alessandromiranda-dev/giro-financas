@@ -1,5 +1,6 @@
 import type { Divida } from './tipos';
 import { ordenarDividas } from './dividas';
+import { brl } from './fluxo';
 
 export type NivelInsight = 'alerta' | 'acao' | 'info';
 
@@ -84,4 +85,4 @@ export function recomendarSobra(e: EntradaSobra): Insight[] {
   return insights;
 }
 
-const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fmt = brl;

@@ -1,13 +1,20 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { readFileSync } from 'node:fs';
 
 // No GitHub Pages o site fica em https://<usuario>.github.io/giro-financas/
 // O workflow de deploy define BASE_PATH; localmente usamos a raiz.
 const base = process.env.BASE_PATH ?? '/';
 
+// Versão mostrada em Ajustes → Sobre: número do package.json + commit do build (no GitHub Actions).
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+const commit = process.env.GITHUB_SHA?.slice(0, 7);
+const versao = commit ? `${version} (${commit})` : version;
+
 export default defineConfig({
   base,
+  define: { __VERSAO__: JSON.stringify(versao) },
   plugins: [
     react(),
     VitePWA({

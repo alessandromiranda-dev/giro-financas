@@ -14,6 +14,16 @@ Guia simples para instalar e usar o Giro e continuar o desenvolvimento dele.
 
 ---
 
+> ⚠️ **O endereço mudou (dez/2026).** Sua conta do GitHub passou de `cabousb` para `alessandromiranda-dev`, e o link do site mudou junto. Se você instalou o Giro pelo link antigo (`cabousb.github.io`):
+> 1. Abra o app antigo e faça **Backup → Exportar backup**. Guarde o arquivo.
+> 2. Instale o Giro pelo **link novo** acima.
+> 3. No app novo, use **Backup → Importar** com o arquivo salvo.
+> 4. Depois disso, pode remover o app antigo.
+>
+> O **APK do Android não muda**: continue atualizando pelo link do APK.
+
+---
+
 ## 2. Como instalar
 
 ### 💻 No computador (Windows, Mac ou Linux)
@@ -44,21 +54,26 @@ Guia simples para instalar e usar o Giro e continuar o desenvolvimento dele.
 ## 3. Como usar no dia a dia
 
 1. **Lançamentos:** toque no **+** (no centro, embaixo, no celular) e registre cada entrada e cada saída. Marque **recorrente** no que se repete todo mês, como salário, aluguel e assinaturas. No mês seguinte, use a faixa **"lançar os recorrentes do mês passado"**.
-2. **Início:** mostra quanto sobrou no mês, as dicas do que fazer agora e onde você mais gasta.
-3. **Dívidas:** cadastre cada dívida com o saldo, os **juros ao mês** (está no contrato ou na fatura) e a parcela mínima. O app mostra **qual pagar primeiro** e em quantos meses você fica livre delas.
+2. **Importar extrato:** para não digitar tudo, traga as movimentações do banco.
+   1. No app ou site do seu banco, exporte o extrato em **OFX** (melhor) ou **CSV**.
+   2. No Giro, vá em **Lançamentos → Importar** (ou **Mais → Importar extrato**) e escolha o arquivo.
+   3. Confira a lista. O app sugere as categorias e já desmarca o que repetiria e o pagamento da fatura do cartão.
+   4. Toque em **Importar**. O arquivo é lido no próprio aparelho e não vai para a internet.
+3. **Início:** mostra quanto sobrou no mês, as dicas do que fazer agora e onde você mais gasta.
+4. **Dívidas:** cadastre cada dívida com o saldo, os **juros ao mês** (está no contrato ou na fatura) e a parcela mínima. O app mostra **qual pagar primeiro** e em quantos meses você fica livre delas.
    - **Avalanche:** paga primeiro a de maior juros. É o que economiza mais.
    - **Bola de neve:** paga primeiro a de menor saldo. Dá motivação.
    - Cartão rotativo e cheque especial vêm sempre primeiro.
    - **Importar extrato:** em vez de digitar tudo, baixe o extrato no app do banco (formato **OFX**, ou **CSV**) e toque em **Lançamentos → Importar extrato**. Confira a lista, ajuste a categoria se precisar e toque em **Importar**. O que já foi lançado e o pagamento da fatura do cartão vêm desmarcados.
-4. **Sobras:** diz onde colocar o dinheiro que sobra. A ordem é: quitar dívida cara → montar a reserva de emergência → investir. Informe ali quanto você já tem guardado.
-5. **Metas:** crie objetivos (viagem, celular novo...) com valor e prazo. O app diz quanto guardar por mês.
-6. **Investir:** é uma trilha de 4 níveis (reserva → renda fixa → fundos imobiliários → ações). Cada nível só libera quando a base está em dia e você acerta o quiz do nível anterior. Mostra as taxas do dia (Selic, CDI, IPCA).
-7. **SPC/Serasa:**
+5. **Sobras:** diz onde colocar o dinheiro que sobra. A ordem é: quitar dívida cara → montar a reserva de emergência → investir. Informe ali quanto você já tem guardado.
+6. **Metas:** crie objetivos (viagem, celular novo...) com valor e prazo. O app diz quanto guardar por mês.
+7. **Investir:** é uma trilha de 4 níveis (reserva → renda fixa → fundos imobiliários → ações). Cada nível só libera quando a base está em dia e você acerta o quiz do nível anterior. Mostra as taxas do dia (Selic, CDI, IPCA).
+8. **SPC/Serasa:**
    1. Consulte seu CPF de graça nos sites oficiais que aparecem na tela.
    2. Registre cada pendência no app. Ele avisa quando passa de **5 anos** (aí você tem direito de pedir a exclusão) e lembra você de consultar de novo a cada 30 dias.
-8. **Guia jurídico:** escolha a sua situação. O app mostra seus direitos, onde reclamar e **gera uma carta de reclamação** pronta para copiar.
+9. **Guia jurídico:** escolha a sua situação. O app mostra seus direitos, onde reclamar e **gera uma carta de reclamação** pronta para copiar.
    > É informativo e não substitui advogado ou Defensoria Pública.
-9. **Aparência:** no menu (ou em **Mais**, no celular), escolha Claro, Escuro ou Automático.
+10. **Aparência:** no menu (ou em **Mais**, no celular), escolha Claro, Escuro ou Automático.
 
 ---
 
@@ -66,7 +81,11 @@ Guia simples para instalar e usar o Giro e continuar o desenvolvimento dele.
 
 - Seus dados ficam **só no aparelho**. Nada vai para a internet.
 - **Cada aparelho e cada forma de instalar tem os próprios dados.** O app do computador, o do celular pelo Chrome e o APK são bancos diferentes.
-- Para **não perder nada**, entre de vez em quando em **Backup → Exportar backup** e guarde o arquivo `.json`, por exemplo no Google Drive.
+- Para **não perder nada**, entre de vez em quando em **Ajustes → Fazer backup agora** (ou **Backup → Exportar backup**) e guarde o arquivo `.json`, por exemplo no Google Drive.
+  - No computador e no Chrome, o arquivo é **baixado**.
+  - No **APK do Android**, abre a janela de **compartilhar**: escolha Drive, WhatsApp, e-mail ou "Salvar em Arquivos".
+- **Backup com senha:** em **Backup**, ligue "Proteger o backup com senha". O arquivo fica ilegível sem a senha, então pode guardar no Drive ou mandar por mensagem com segurança. Não esqueça a senha: ninguém consegue recuperá-la.
+- **Trava com PIN:** em **Ajustes → Segurança e privacidade → Criar PIN**. No APK dá para abrir com a digital. Se esquecer o PIN, a única saída é apagar os dados do aparelho e importar um backup.
 - **Para passar os dados de um aparelho para outro:**
   1. No aparelho antigo, use **Exportar**.
   2. Mande o arquivo para o aparelho novo (WhatsApp, Drive, e-mail).
@@ -74,9 +93,37 @@ Guia simples para instalar e usar o Giro e continuar o desenvolvimento dele.
 
 ---
 
+## 4.1 Sincronização na nuvem (Google Drive)
+
+Com a sincronização ligada, o celular e o computador usam os mesmos dados. O Giro guarda **um arquivo criptografado** numa pasta escondida do **seu** Google Drive, que só o app enxerga. Sem internet, tudo fica salvo no aparelho e sobe quando a conexão voltar.
+
+**Para usar:** Ajustes → Sincronização na nuvem → **Entrar com Google**. Na primeira vez, crie a **senha da nuvem** (mínimo 8 caracteres). Nos outros aparelhos, entre na mesma conta e digite a mesma senha.
+
+> Se esquecer a senha da nuvem, ninguém consegue abrir os dados de lá (nem nós). Os dados de cada aparelho continuam.
+>
+> Por enquanto funciona no site (navegador do computador ou do celular). No app Android chega numa próxima atualização.
+
+### Configurar o login do Google (uma vez só, feito pelo dono do app)
+
+O login só funciona depois que o app tem um "ID do cliente" do Google. É grátis:
+
+1. Abra o [Google Cloud Console](https://console.cloud.google.com/) com a sua conta Google e crie um projeto chamado **Giro** (no topo, ao lado do logo, em "Selecionar projeto" → **Novo projeto**).
+2. No menu, vá em **APIs e serviços → Biblioteca**, procure **Google Drive API** e clique em **Ativar**.
+3. Vá em **Google Auth Platform** (ou "Tela de consentimento OAuth") → **Começar**. Preencha: nome do app **Giro**, seu e-mail de suporte, público **Externo** e o e-mail de contato.
+4. Em **Acesso a dados** → **Adicionar ou remover escopos**, marque `.../auth/drive.appdata`, `openid` e `.../auth/userinfo.email`. Salve.
+5. Em **Público** → **Usuários de teste**, adicione o seu e-mail (e de quem for testar). Enquanto o app estiver "Em teste", só essas pessoas conseguem entrar.
+6. Em **Clientes** → **Criar cliente** → tipo **Aplicativo da Web**. Em **Origens JavaScript autorizadas**, adicione `https://alessandromiranda-dev.github.io`. Clique em **Criar**.
+7. Copie o **ID do cliente** (termina em `.apps.googleusercontent.com`). Ele **não é segredo**; a "chave secreta do cliente" não é usada.
+8. No GitHub: repositório → **Settings → Secrets and variables → Actions → aba Variables → New repository variable**. Nome `GOOGLE_CLIENT_ID`, valor = o ID copiado. (Ou mande o ID para o Claude, que configura.)
+9. Na próxima publicação, o botão **Entrar com Google** passa a funcionar no site.
+
+Para abrir para todo mundo (sair do modo "Em teste"), o Google pede a **verificação da marca**: nome, logo, domínio próprio e política de privacidade publicados. Leva de 2 a 3 dias úteis.
+
+---
+
 ## 5. O que foi feito até agora (linha do tempo)
 
-As duas conversas com o Claude construíram o app nesta ordem:
+Várias conversas com o Claude construíram o app nesta ordem:
 
 | # | O que entrou |
 |---|---|
@@ -89,8 +136,16 @@ As duas conversas com o Claude construíram o app nesta ordem:
 | PR #7 | Trilha de investimentos com travas, quiz e taxas do dia. O app também passou a se atualizar sozinho quando volta para a tela. |
 | PR #8 | App Android (APK) gerado automaticamente a cada atualização. |
 | PR #9 | Skill do projeto (`giro-financas`) e este passo a passo. |
-| PR #10 | Guia para recriar o app do zero, scripts que testam tudo no navegador e o arquivo da skill para a conta do Claude. |
-| (próximo) | Importar extrato do banco (OFX e CSV), lido no próprio aparelho. |
+| PR #10 | Guia para recriar o app do zero e scripts que testam tudo no navegador. |
+| PR #11 | **Importar extrato do banco** (OFX e CSV), lido no próprio aparelho. |
+| PRs #12 a #26 | Dois apps de estudo de trading no mesmo site: o Radar de Confluências e a Arena de Estratégias. Foram **descontinuados e removidos no PR #29**. |
+| PR #27 | Novos alertas de segurança do GitHub resolvidos (dependência `tar`). |
+| PR #29 | Remoção do Radar e da Arena. O site voltou a ter só o Giro. |
+| PR #30 | Este passo a passo e a skill atualizados para continuar num **Projeto do Claude Code**. |
+| PR #31 | Tela **Ajustes** (tema, backup, outros aparelhos, versão). No APK, o backup abre a janela de compartilhar e o botão **voltar** do Android volta de tela em vez de fechar o app. O código ganhou um lugar único (`src/plataforma.ts`) para o que muda entre navegador, Android e futuras plataformas. |
+| PR #32 | Seta **←** no topo das telas do celular que não são abas, para voltar com um toque. |
+| PR #33 | **Segurança:** trava com PIN (e digital no Android), backup protegido por senha e modo discreto (ícone de olho no topo). |
+| Último PR | **Sincronização na nuvem** pelo Google Drive da própria pessoa, criptografada e "offline primeiro". |
 
 **Toda vez que algo novo entra na `master`, o site e o APK se atualizam sozinhos em poucos minutos.**
 
@@ -99,7 +154,7 @@ As duas conversas com o Claude construíram o app nesta ordem:
 ## 6. Como pedir mudanças novas ao Claude
 
 1. Abra uma conversa nova no **Claude Code** com o repositório **alessandromiranda-dev/giro-financas**.
-2. Peça o que quiser, por exemplo: *"adiciona importação de extrato do banco no Giro"*.
+2. Peça o que quiser, por exemplo: *"adiciona um gráfico de gastos por semana no Giro"*.
 3. O Claude carrega sozinho a skill **giro-financas** (em `.claude/skills/giro-financas/`), que tem todo o histórico e as regras do app. Você não precisa explicar tudo de novo.
 4. Antes de publicar, ele roda o **verificador**, que testa o app inteiro no navegador (celular e computador, claro e escuro). Para rodar você mesmo, na pasta do projeto:
    ```bash
@@ -139,18 +194,24 @@ Quer aprender fazendo? O guia **[recriar-do-zero.md](../.claude/skills/giro-fina
 
 ---
 
-## 8. Detalhes técnicos (publicação e APK)
+## 8. Continuar num Projeto do Claude Code
 
-### Publicação do site
-A cada push na `master`, o workflow `.github/workflows/deploy.yml` testa, compila e grava o site na branch `gh-pages`, que o GitHub Pages publica automaticamente.
-Se o site não abrir, confira em **Settings → Pages** se a fonte é **Deploy from a branch → `gh-pages` / root**.
+Para seguir com o Giro num projeto só dele, sem depender das conversas antigas:
 
-### App Android (APK)
+1. Abra **claude.ai/code** e crie um **projeto novo**, com o nome **Giro**.
+2. Ligue o projeto ao repositório **`alessandromiranda-dev/giro-financas`**.
+3. Nas **instruções do projeto**, cole este texto:
 
-**Como o APK é feito:** o workflow `.github/workflows/android.yml` roda `npm run build:android` (o mesmo build do site, sem service worker, copiado para `android/`) e compila com Gradle.
-- Em pull requests, o APK fica disponível como *artifact* do workflow.
-- Na `master`, ele também é publicado na release `android-latest`, que é o link do APK no item 1.
+   ```
+   Este projeto é o Giro, meu app de finanças pessoais (repositório alessandromiranda-dev/giro-financas, branch principal master).
+   Antes de qualquer tarefa, use a skill giro-financas (.claude/skills/giro-financas): ela tem o histórico, as regras do app e como testar e publicar.
+   Fale comigo em português, com respostas curtas e sem jargão: eu leio pelo celular.
+   Pode fazer as coisas por mim. Abra PR para a master e só faça o merge quando eu pedir.
+   Antes de abrir PR, rode o verificador da skill (scripts/verificar.sh).
+   ```
 
-**Assinatura:** o APK é assinado com uma chave de desenvolvimento versionada em `android/app/giro-debug.keystore`, com senha pública. Assim todas as versões têm a mesma assinatura e o Android aceita atualizar. Para publicar na **Play Store**, gere uma chave própria, guarde-a nos *Secrets* do GitHub e use um build `release` assinado com ela.
+4. Para a primeira conversa no projeto, mande algo como:
+   *"Lê a skill giro-financas e me diz se está tudo funcionando (site e APK)."*
+5. A skill carrega sozinha em toda conversa do projeto, porque está salva no repositório. Para que as conversas normais do Claude (fora do Code) também conheçam o Giro, salve o arquivo **`giro-financas.skill`** na sua conta: toque em **"Salvar skill"** no cartão do arquivo, ou envie em **claude.ai → Configurações → Capacidades → Skills**.
 
-**Ícones:** as imagens de origem estão em `assets/`. Para gerar de novo: `npx @capacitor/assets generate --android --iconBackgroundColor '#047857'`.
+**Tudo está guardado no GitHub.** Pode apagar as conversas antigas: o código, a skill e este passo a passo estão na `master`.

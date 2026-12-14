@@ -17,3 +17,12 @@ it('banco da versão 1 abre na versão 2 sem perder dados', async () => {
   await db.metas.add({ nome: 'Nova', icone: '🎯', valorAlvo: 100, aportes: [], criadaEm: '2026-11-28' });
   expect(await db.metas.count()).toBe(1);
 });
+
+it('na versão 3, os registros antigos ganham uid e hora de atualização', async () => {
+  const { db } = await import('./db');
+  const l = await db.lancamentos.toCollection().first();
+  const c = await db.config.get(1);
+  expect(typeof (l as { uid?: string }).uid).toBe('string');
+  expect((c as { uid?: string }).uid).toBe('config');
+  expect((l as { atualizadoEm?: number }).atualizadoEm).toBeGreaterThan(0);
+});

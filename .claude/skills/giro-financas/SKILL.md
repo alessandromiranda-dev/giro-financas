@@ -13,6 +13,36 @@ Responda sempre em português do Brasil, de forma curta e sem jargão. Ele é es
 - Repositório: https://github.com/alessandromiranda-dev/giro-financas (público, branch principal **`master`**)
 - Passo a passo para ele: `docs/PASSO-A-PASSO.md`
 
+## Mudança de nome do repositório (dez/2026)
+A conta do GitHub mudou de `cabousb` para **`alessandromiranda-dev`**. O endereço antigo `github.com/cabousb/hello-world` redireciona para o novo, mas:
+- o site passa a ser `https://alessandromiranda-dev.github.io/giro-financas/`. O `cabousb.github.io` antigo **não redireciona**. Quem instalou o PWA pelo link antigo deve fazer **Backup → Exportar** nele, instalar pelo link novo e **Importar**;
+- uma sessão do Claude ligada ao nome antigo não consegue usar `gh api` (403). Trabalhe em sessões ou projetos ligados a `alessandromiranda-dev/giro-financas`;
+- **não mude** o `appId`/`applicationId` `io.github.cabousb.giro` (`capacitor.config.ts`, `android/app/build.gradle`). Ele é a identidade do APK; trocar faz o Android tratar como outro app e perder a atualização por cima.
+
+## Repositório separado (dez/2026)
+Em 10/12/2026 o Giro saiu do `hello-world` (que ficou **privado**, sem site) para este repositório público `giro-financas`, com o site em `.../giro-financas/`. Os números de PR do histórico abaixo são do `hello-world`; a versão com Ajustes, segurança e nuvem (PRs 31–37 de lá) foi trazida para cá em 14/12. O IndexedDB se chama `giro-financas` e fica no mesmo domínio `alessandromiranda-dev.github.io`, então os dados de quem usava o endereço antigo continuam aparecendo no novo. No Google Cloud, a origem autorizada é só o domínio, sem caminho.
+
+## Onde o trabalho continua
+Desde dez/2026 o Giro segue num **Projeto do Claude Code** só dele, ligado a este repositório. As instruções do projeto pedem para usar esta skill antes de qualquer tarefa. As conversas antigas podem ter sido apagadas: a fonte de verdade é o repositório (código, esta skill e `docs/PASSO-A-PASSO.md`).
+
+## Histórico (PRs na master)
+| PRs | O que entrou |
+|---|---|
+| #1 | App inicial (lançamentos, painel, dívidas, sobras, SPC/Serasa, guia jurídico, backup), PWA e GitHub Pages pela branch `gh-pages` |
+| #2–#3 | Dependências sem vulnerabilidades; páginas sob demanda (`React.lazy`) |
+| #4–#5 | Visual de app de banco (abas, +, painel deslizante) e modo escuro |
+| #6–#7 | Metas (Dexie v2) e trilha Investir (BCB/brapi, travas, quiz); atualização ao voltar para a tela |
+| #8 | APK Android com Capacitor, release `android-latest` |
+| #9–#10 | Esta skill, passo a passo, guia recriar-do-zero e scripts de verificação |
+| #11 | Importar extrato OFX/CSV (`src/domain/extrato.ts`, rota `/importar`) |
+| #12–#26 | Radar de Confluências (`sinais/`) e Arena de Estratégias (`arena/`, Deriv): apps de trading no mesmo site |
+| #27 | Override `tar ^8` no `@capacitor/cli` (alertas do Dependabot) |
+| #29 | **Radar e Arena removidos (descontinuados).** Não recrie sem ele pedir. Sobrou o `navigateFallbackDenylist` de `sinais/` e `arena/` no `vite.config.ts`: inofensivo, pode sair numa limpeza |
+| #30 | Passo a passo e skill atualizados para o Projeto do Claude Code e para o nome novo do repositório |
+| #31–#32 | Tela **Ajustes** (`/ajustes`) e **`src/plataforma.ts`**; plugins `@capacitor/app`, `filesystem` e `share` (linha 8, igual ao core); backup no APK pela janela de compartilhar; botão voltar do Android; seta ← no topo |
+| #33 | **Segurança:** trava com PIN (e digital no Android), backup com senha (AES-GCM), modo discreto |
+| último | **Sincronização na nuvem** (Google Drive `appDataFolder`), Dexie v3 com `uid`/`atualizadoEm` e exclusões |
+
 ## Mapa da skill
 | Arquivo | Quando ler |
 |---|---|
@@ -33,9 +63,10 @@ Responda sempre em português do Brasil, de forma curta e sem jargão. Ele é es
 | `/insights` | Sobras | Onde aplicar a sobra e reserva de emergência (anel de progresso) |
 | `/pendencias` | SPC/Serasa | Links oficiais, registro manual das pendências, alerta de 5 anos, lembrete de reconsulta |
 | `/juridico` | Guia jurídico | 4 situações, direitos, canais e modelo de carta de reclamação |
-| `/backup` | Backup | Exportar e importar JSON, status do armazenamento persistente |
+| `/backup` | Backup | Exportar e importar JSON, status do armazenamento persistente (só no navegador) |
+| `/ajustes` | Ajustes | Aparência, fazer backup, links do site e do APK, plataforma e versão do app |
 
-Navegação: no celular, abas embaixo (Início, Lançamentos, Dívidas, Mais) com o **+** no centro; no computador, menu lateral (`src/components/Layout.tsx`). Tem modo escuro (Claro/Escuro/Automático) em `src/components/Tema.tsx`.
+Navegação: no celular, abas embaixo (Início, Lançamentos, Dívidas, Mais) com o **+** no centro, e seta **←** no topo das telas que não são abas (volta no histórico do app ou vai ao Início); no computador, menu lateral (`src/components/Layout.tsx`). Tem modo escuro (Claro/Escuro/Automático) em `src/components/Tema.tsx`.
 
 ## Arquitetura
 - **Stack:** React 18 + TypeScript + Vite 8, Tailwind 3 (cores por variáveis CSS, incluindo `superficie`, para o modo escuro), Recharts, Dexie 4 (IndexedDB), lucide-react, Vitest 5, vite-plugin-pwa 2, Capacitor 8 (Android). As páginas carregam sob demanda (`React.lazy`).
@@ -43,7 +74,10 @@ Navegação: no celular, abas embaixo (Início, Lançamentos, Dívidas, Mais) co
   - `fluxo.ts`: resumo do mês, histórico, categorias, `lerValor` (aceita 1.234,56), `rotuloMes`, `somarMeses`
   - `extrato.ts`: leitura de OFX (SGML e XML) e CSV (Nubank, colunas crédito/débito, `;` ou `,`), Windows-1252, categorias por palavra-chave e pelo histórico, detecção de repetidos (id do banco em `Lancamento.importado`, ou mesmo dia + tipo + valor)
   - `dividas.ts`, `sobras.ts`, `pendencias.ts`, `metas.ts`, `trilha.ts`, `mercado.ts`, `tipos.ts`
-- `src/db/db.ts`: Dexie, **versão 2** (a v2 acrescentou a tabela `metas`). O backup aceita arquivos v1 e v2. Ao mudar o schema, crie `version(3)` sem perder dados e escreva um teste de migração como `src/db/migracao.test.ts`.
+- **`src/plataforma.ts`: tudo o que muda entre plataformas** (navegador, PWA instalado, Android, iOS futuro). `plataforma()`, `RECURSOS` (textos e capacidades de cada uma), `salvarArquivo` (navegador baixa; nativo grava no cache e abre o compartilhar, porque o WebView não baixa blob) e `prepararPlataforma` (botão voltar do Android: fecha painel aberto, senão volta, senão sai). As telas não testam `Capacitor` direto: chame este arquivo. Para uma plataforma nova (iOS, desktop com Tauri/Electron), ensine `plataforma()` e preencha `RECURSOS`. Os plugins do Capacitor ficam na **mesma versão principal do `@capacitor/core`** (o npm instala a 9 por padrão, que exige core 9). `__VERSAO__` vem do `vite.config.ts` (package.json + commit do Actions).
+- **Segurança:** `src/domain/cripto.ts` (Web Crypto: PIN guardado só como hash PBKDF2 com sal; backup protegido com AES-GCM + PBKDF2 310 mil iterações, formato `giro-backup-protegido`), `src/seguranca.ts` (config em `localStorage` `giro-seguranca`, fora do backup; tentativas: 5 erros = espera de 30 s que dobra; modo discreto `giro-discreto`, que faz `brl()` devolver `R$ ••••`), `src/components/Trava.tsx` (tela de PIN; com o app travado as telas nem são montadas; trava ao voltar do segundo plano após o tempo escolhido). Digital/rosto pelo `@capgo/capacitor-native-biometric` 8.x (só Android; permissão `USE_BIOMETRIC` no manifest). "Esqueci o PIN" = apagar tudo do aparelho (não há como recuperar). Limite honesto: a trava é de tela; os dados no IndexedDB não são criptografados.
+- **Sincronização (offline primeiro):** `src/domain/sincronia.ts` (puro: foto com todos os registros por `uid` + exclusões; `mesclar` = vence o `atualizadoEm` mais recente, exclusão vence se for mais nova; ordem fixa por uid), `src/nuvem/motor.ts` (baixa, abre, mescla, aplica no aparelho, envia; automática 3 s depois de mudanças, ao voltar a internet/tela e a cada 5 min, sem abrir janelas), `src/nuvem/conector.ts` (interface; um conector por serviço) e `src/nuvem/google.ts` (Google Identity Services, token de 1 h, escopo `drive.appdata` não sensível, arquivo `giro.dados`). O arquivo da nuvem é gzip + AES-GCM com a "senha da nuvem" (`fecharNuvem`/`abrirNuvem` em `cripto.ts`); a chave fica no aparelho como `CryptoKey` não exportável na tabela `local`. Client ID: constante `CLIENT_ID_GIRO` em `google.ts` (projeto "Giro" no Google Cloud do Alessandro, cliente Web com origem `https://alessandromiranda-dev.github.io`; app em modo Teste, só usuários de teste entram). Pode ser trocado por `VITE_GOOGLE_CLIENT_ID` no build (variável `GOOGLE_CLIENT_ID` do repositório, que o proxy desta conta não deixa criar). **Android/iOS:** o Google bloqueia o login dentro do WebView; falta plugin nativo. OneDrive: próximo conector (`Files.ReadWrite.AppFolder`).
+- `src/db/db.ts`: Dexie, **versão 3** (v3: `&uid` em todas as tabelas, tabelas `excluidos` e `local`; ganchos `creating/updating/deleting` carimbam `uid`/`atualizadoEm` e anotam exclusões). Antes era **versão 2** (a v2 acrescentou a tabela `metas`). O backup aceita arquivos v1 e v2. Ao mudar o schema, crie `version(4)` sem perder dados e escreva um teste de migração como `src/db/migracao.test.ts`.
 - `src/content/`: textos do guia jurídico (`juridico.ts`) e da trilha (`trilha.ts`). `src/data/mercado.ts`: chamadas ao BCB e à brapi.
 - `src/hooks.ts`: `useDados` / `useInsights` juntam tudo e calculam insights, dicas de metas e o estado da trilha.
 - Testes: `src/domain/domain.test.ts`, `src/domain/investir.test.ts`, `src/db/backup.test.ts`, `src/db/migracao.test.ts`, `src/domain/extrato.test.ts`.
@@ -103,6 +137,9 @@ npm run build:android    # CAPACITOR=1: build sem service worker + cap sync andr
 - **APIs externas:** confira o CORS (`access-control-allow-origin`) e se o host está liberado na rede do ambiente antes de escrever o código.
 - **Assinatura do APK:** o `keytool -printcert -jarfile` não lê a assinatura v2. Use `scripts/cert-apk.py`.
 - **Dependabot reabre:** um `npm audit` limpo hoje não garante amanhã. Falhas novas abrem alertas novos (foi o que aconteceu com o `tar`). Quando ele perguntar dos alertas, liste-os com `gh api` em vez de só rodar o `npm audit`.
+- **"Botão voltar" é ambíguo:** ele entende como um botão na tela. O do sistema Android (gesto) não aparece; por isso existe a seta ← no topo.
+- **Valores em reais:** use sempre `brl()` de `fluxo.ts` (nunca `toLocaleString` com BRL), senão o modo discreto deixa o valor aparecer.
+- **Download no APK:** `<a download>` com blob não faz nada no WebView do Android. Use `salvarArquivo` de `src/plataforma.ts`.
 - **Investimentos:** recomendar ação ou FII específico é atividade regulada (CVM). Mostre como exemplo para estudar, com aviso, e explique isso a ele se pedir "as melhores".
 
 ## Ideias que ficaram para depois
