@@ -101,7 +101,7 @@ Com a sincronização ligada, o celular e o computador usam os mesmos dados. O G
 
 > Se esquecer a senha da nuvem, ninguém consegue abrir os dados de lá (nem nós). Os dados de cada aparelho continuam.
 >
-> Por enquanto funciona no site (navegador do computador ou do celular). No app Android chega numa próxima atualização.
+> Funciona no site (navegador do computador ou do celular) e no app Android. No Android o login abre uma tela do próprio sistema para escolher a conta.
 
 ### Configurar o login do Google (uma vez só, feito pelo dono do app)
 
@@ -114,8 +114,8 @@ O login só funciona depois que o app tem um "ID do cliente" do Google. É grát
 5. Em **Público** → **Usuários de teste**, adicione o seu e-mail (e de quem for testar). Enquanto o app estiver "Em teste", só essas pessoas conseguem entrar.
 6. Em **Clientes** → **Criar cliente** → tipo **Aplicativo da Web**. Em **Origens JavaScript autorizadas**, adicione `https://alessandromiranda-dev.github.io`. Clique em **Criar**.
 7. Copie o **ID do cliente** (termina em `.apps.googleusercontent.com`). Ele **não é segredo**; a "chave secreta do cliente" não é usada.
-8. No GitHub: repositório → **Settings → Secrets and variables → Actions → aba Variables → New repository variable**. Nome `GOOGLE_CLIENT_ID`, valor = o ID copiado. (Ou mande o ID para o Claude, que configura.)
-9. Na próxima publicação, o botão **Entrar com Google** passa a funcionar no site.
+8. Mande o ID para o Claude, que coloca no código (o do Giro já está em `src/nuvem/google.ts`).
+9. **Para o app Android:** em **Clientes** → **Criar cliente** → tipo **Android**. Nome do pacote `io.github.cabousb.giro` e impressão digital SHA-1 `E2:4C:71:72:2B:5F:7E:2C:CE:37:1F:44:1C:29:23:BA:20:1F:74:33` (a da chave do APK). Clique em **Criar**. Não precisa mandar esse ID: o app usa o da Web, e o Google confere o pacote e a chave sozinho. Pode levar alguns minutos (às vezes horas) para valer.
 
 Para abrir para todo mundo (sair do modo "Em teste"), o Google pede a **verificação da marca**: nome, logo, domínio próprio e política de privacidade publicados. Leva de 2 a 3 dias úteis.
 

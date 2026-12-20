@@ -1,4 +1,4 @@
-import { plataforma } from '../plataforma';
+import { ehNativo, plataforma } from '../plataforma';
 import { NOME_ARQUIVO, PrecisaEntrar, type Conector } from './conector';
 
 /**
@@ -60,8 +60,44 @@ function lerToken(): Token | null {
   }
 }
 
+function guardarToken(valor: string, segundos: number): Token {
+  const t = { valor, expira: Date.now() + segundos * 1000 };
+  localStorage.setItem(CHAVE_TOKEN, JSON.stringify(t));
+  return t;
+}
+
+/**
+ * No app Android o Google não deixa o login abrir dentro do app (WebView). Lá usamos o login nativo
+ * do Android (plugin @capgo/capacitor-social-login), que pede a mesma permissão do Drive numa tela do sistema.
+ * Precisa de um cliente "Android" no mesmo projeto do Google Cloud, com o pacote e o SHA-1 da chave do APK.
+ */
+let nativoIniciado: Promise<typeof import('@capgo/capacitor-social-login').SocialLogin> | null = null;
+function loginNativo() {
+  nativoIniciado ??= import('@capgo/capacitor-social-login').then(async ({ SocialLogin }) => {
+    await SocialLogin.initialize({ google: { webClientId: clientId() } });
+    return SocialLogin;
+  }).catch((e) => { nativoIniciado = null; throw e; });
+  return nativoIniciado;
+}
+
+async function pedirTokenNativo(): Promise<Token> {
+  const SocialLogin = await loginNativo();
+  let r;
+  try {
+    r = await SocialLogin.login({ provider: 'google', options: { scopes: ['https://www.googleapis.com/auth/drive.appdata'] } });
+  } catch (e) {
+    const msg = String((e as Error)?.message ?? e);
+    throw new Error(/cancel/i.test(msg) ? 'O login do Google foi cancelado.' : `O Google não liberou o acesso (${msg}).`);
+  }
+  const res = r.result as { accessToken?: { token?: string } | null };
+  if (!res.accessToken?.token) throw new Error('O Google não liberou o acesso ao Drive.');
+  // o token do Google vale 1 hora; guardamos um pouco menos para não usar um já vencido
+  return guardarToken(res.accessToken.token, 55 * 60);
+}
+
 async function pedirToken(interativo: boolean): Promise<Token> {
   if (!interativo) throw new PrecisaEntrar();
+  if (ehNativo()) return pedirTokenNativo();
   await carregarScript();
   return new Promise((ok, falha) => {
     const cliente = window.google!.accounts.oauth2.initTokenClient({
@@ -69,9 +105,7 @@ async function pedirToken(interativo: boolean): Promise<Token> {
       scope: ESCOPOS,
       callback: (r) => {
         if (!r.access_token) return falha(new Error(r.error === 'access_denied' ? 'Acesso não autorizado.' : 'O Google não liberou o acesso.'));
-        const t = { valor: r.access_token, expira: Date.now() + (r.expires_in ?? 3600) * 1000 };
-        localStorage.setItem(CHAVE_TOKEN, JSON.stringify(t));
-        ok(t);
+        ok(guardarToken(r.access_token, r.expires_in ?? 3600));
       },
       error_callback: (e) => falha(new Error(e.type === 'popup_closed' ? 'A janela do Google foi fechada.' : 'Não foi possível abrir o login do Google.')),
     });
@@ -102,8 +136,8 @@ export const google: Conector = {
   id: 'google',
   nome: 'Google Drive',
   configurado: () => !!clientId(),
-  // o Google não deixa abrir o login dentro do app Android/iOS (WebView); lá vai precisar de plugin nativo
-  disponivelAqui: () => plataforma() === 'navegador' || plataforma() === 'pwa',
+  // no Android o login é nativo (plugin); no iPhone ainda não há app
+  disponivelAqui: () => plataforma() !== 'ios',
   conectado: () => !!lerToken(),
   async entrar(interativo) {
     if (!lerToken()) await pedirToken(interativo);
@@ -111,7 +145,9 @@ export const google: Conector = {
   async sair() {
     const t = lerToken();
     localStorage.removeItem(CHAVE_TOKEN);
-    if (t && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(t.valor);
+    if (ehNativo()) {
+      await loginNativo().then((s) => s.logout({ provider: 'google' })).catch(() => undefined);
+    } else if (t && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(t.valor);
   },
   async conta() {
     try {

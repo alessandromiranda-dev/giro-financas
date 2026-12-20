@@ -244,8 +244,7 @@ function SecaoNuvem() {
           </p>
           {!google.disponivelAqui() ? (
             <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-              No app Android, a sincronização chega numa próxima atualização. Por enquanto, ela funciona pelo site no navegador
-              (no celular ou no computador).
+              Neste aparelho a sincronização ainda não está disponível. Ela funciona pelo site no navegador e no app Android.
             </p>
           ) : !google.configurado() ? (
             <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">O login do Google ainda não foi configurado neste site.</p>
