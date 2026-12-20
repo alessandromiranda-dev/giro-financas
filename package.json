@@ -11,6 +11,7 @@
     "build:android": "CAPACITOR=1 vite build && cap sync android"
   },
   "dependencies": {
+    "@azure/msal-browser": "^5.32.0",
     "@capacitor/android": "^8.6.3",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.3",

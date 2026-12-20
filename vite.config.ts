@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 // No GitHub Pages o site fica em https://<usuario>.github.io/giro-financas/
 // O workflow de deploy define BASE_PATH; localmente usamos a raiz.
@@ -15,6 +16,15 @@ const versao = commit ? `${version} (${commit})` : version;
 export default defineConfig({
   base,
   define: { __VERSAO__: JSON.stringify(versao) },
+  build: {
+    rollupOptions: {
+      // auth-microsoft.html: janela de retorno do login da Microsoft (OneDrive)
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        'auth-microsoft': fileURLToPath(new URL('./auth-microsoft.html', import.meta.url)),
+      },
+    },
+  },
   plugins: [
     react(),
     VitePWA({
@@ -44,9 +54,8 @@ export default defineConfig({
         // guarda todo o app no aparelho para funcionar offline
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        // o Radar de Confluências (sinais/) e a Arena de Estratégias (arena/) são outros apps:
-        // o service worker do Giro não deve capturá-los
-        navigateFallbackDenylist: [/\/(sinais|arena)(\/|$)/],
+        // a volta do login da Microsoft precisa chegar à página dela, não ao app
+        navigateFallbackDenylist: [/\/auth-microsoft\.html/],
       },
     }),
   ],

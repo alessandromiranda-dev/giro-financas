@@ -119,6 +119,20 @@ O login só funciona depois que o app tem um "ID do cliente" do Google. É grát
 
 Para abrir para todo mundo (sair do modo "Em teste"), o Google pede a **verificação da marca**: nome, logo, domínio próprio e política de privacidade publicados. Leva de 2 a 3 dias úteis.
 
+### Configurar o login da Microsoft / OneDrive (uma vez só, feito pelo dono do app)
+
+O OneDrive funciona no site (navegador do computador ou do celular). No app Android ainda não.
+
+Desde 2024 a Microsoft só deixa registrar apps dentro de um "diretório". Com conta pessoal (Outlook/Hotmail), o jeito é criar a **conta gratuita do Azure** (https://azure.microsoft.com/free). Ela pode pedir um cartão só para confirmar a identidade; registrar o app não gera cobrança.
+
+1. Entre em https://entra.microsoft.com → **Aplicativos → Registros de aplicativo → Novo registro**.
+2. Nome **Giro**. Em "Tipos de conta com suporte", escolha **Contas em qualquer diretório organizacional e contas pessoais da Microsoft**.
+3. Em **URI de redirecionamento**, escolha a plataforma **Aplicativo de página única (SPA)** e cole `https://alessandromiranda-dev.github.io/giro-financas/auth-microsoft.html`. Clique em **Registrar**.
+4. Em **Permissões de API → Adicionar uma permissão → Microsoft Graph → Permissões delegadas**, marque `Files.ReadWrite.AppFolder` e `User.Read`. Salve.
+5. Na tela **Visão geral**, copie o **ID do aplicativo (cliente)** e mande para o Claude, que coloca em `src/nuvem/microsoft.ts`. Não é segredo; não crie "segredo do cliente".
+
+Sem a **verificação de editor** (exige conta de parceiro Microsoft), quem entra vê o aviso "editor não verificado". Funciona normalmente: é só aceitar.
+
 ---
 
 ## 5. O que foi feito até agora (linha do tempo)

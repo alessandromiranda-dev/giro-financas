@@ -1,4 +1,4 @@
-// Bateria da sincronização na nuvem (14 passos) com o Google simulado: dois "aparelhos" (computador e celular)
+// Bateria da sincronização na nuvem (15 passos) com o Google simulado: dois "aparelhos" (computador e celular)
 // usam a mesma conta; confere criptografia, senha errada, junção dos dados, modo offline e volta da internet.
 // O login (accounts.google.com) e o Drive (googleapis.com) são respondidos por este script, sem internet.
 // Uso: GIRO_URL=... node teste-nuvem.cjs <pasta-saida>
@@ -72,6 +72,7 @@ async function fingirGoogle(ctx) {
   const [ctxA, a] = await aparelho({ viewport: { width: 1280, height: 860 } });
   await lancar(a, '100', 'Mercado no computador');
   await a.goto(base + '#/ajustes'); await texto(a, 'Sincronização na nuvem');
+  ok(await a.getByRole('button', { name: /Entrar com Microsoft.*em breve/ }).isDisabled(), 'A: OneDrive aparece "em breve" sem o ID do app da Microsoft');
   await a.getByRole('button', { name: 'Entrar com Google' }).click();
   ok(await texto(a, 'Crie uma senha da nuvem'), 'A: primeira vez pede para criar a senha da nuvem');
   await a.getByLabel(/Senha da nuvem/).fill('senha-nuvem-1');
