@@ -13,7 +13,7 @@ const API = 'https://www.googleapis.com';
 
 interface Token { valor: string; expira: number }
 
-interface ClienteToken { requestAccessToken(opcoes?: { prompt?: string }): void }
+interface ClienteToken { requestAccessToken(opcoes?: { prompt?: string; login_hint?: string }): void }
 interface RespostaToken { access_token?: string; expires_in?: number; error?: string }
 declare global {
   interface Window {
@@ -51,6 +51,10 @@ function carregarScript(): Promise<void> {
   return carregando;
 }
 
+function lerTokenGuardado(): Token | null {
+  try { return JSON.parse(localStorage.getItem(CHAVE_TOKEN) ?? 'null') as Token | null; } catch { return null; }
+}
+
 function lerToken(): Token | null {
   try {
     const t = JSON.parse(localStorage.getItem(CHAVE_TOKEN) ?? 'null') as Token | null;
@@ -80,11 +84,15 @@ function loginNativo() {
   return nativoIniciado;
 }
 
-async function pedirTokenNativo(): Promise<Token> {
+async function pedirTokenNativo(silencioso = false): Promise<Token> {
   const SocialLogin = await loginNativo();
   let r;
   try {
-    r = await SocialLogin.login({ provider: 'google', options: { scopes: ['https://www.googleapis.com/auth/drive.appdata'] } });
+    r = await SocialLogin.login({
+      provider: 'google',
+      // silencioso: entra sozinho na conta que já autorizou o Giro, sem mostrar a lista de contas
+      options: { scopes: ['https://www.googleapis.com/auth/drive.appdata'], ...(silencioso ? { style: 'bottom' as const, filterByAuthorizedAccounts: true, autoSelectEnabled: true } : {}) },
+    });
   } catch (e) {
     const msg = String((e as Error)?.message ?? e);
     throw new Error(/cancel/i.test(msg) ? 'O login do Google foi cancelado.' : `O Google não liberou o acesso (${msg}).`);
@@ -95,9 +103,9 @@ async function pedirTokenNativo(): Promise<Token> {
   return guardarToken(res.accessToken.token, 55 * 60);
 }
 
-async function pedirToken(interativo: boolean): Promise<Token> {
-  if (!interativo) throw new PrecisaEntrar();
-  if (ehNativo()) return pedirTokenNativo();
+async function pedirToken(interativo: boolean, silencioso = false, dicaConta?: string): Promise<Token> {
+  if (!interativo && !silencioso) throw new PrecisaEntrar();
+  if (ehNativo()) return pedirTokenNativo(silencioso);
   await carregarScript();
   return new Promise((ok, falha) => {
     const cliente = window.google!.accounts.oauth2.initTokenClient({
@@ -109,7 +117,8 @@ async function pedirToken(interativo: boolean): Promise<Token> {
       },
       error_callback: (e) => falha(new Error(e.type === 'popup_closed' ? 'A janela do Google foi fechada.' : 'Não foi possível abrir o login do Google.')),
     });
-    cliente.requestAccessToken({ prompt: '' });
+    // prompt 'none': renova sem mostrar telas (a conta já autorizou o Giro)
+    cliente.requestAccessToken(silencioso ? { prompt: 'none', login_hint: dicaConta } : { prompt: '' });
   });
 }
 
@@ -148,6 +157,12 @@ export const google: Conector = {
     if (ehNativo()) {
       await loginNativo().then((s) => s.logout({ provider: 'google' })).catch(() => undefined);
     } else if (t && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(t.valor);
+  },
+  renovacao: {
+    get precisaGesto() { return !ehNativo(); },
+    // renova quando faltam menos de 10 minutos, para a sincronização não parar
+    precisa: () => (lerTokenGuardado()?.expira ?? 0) < Date.now() + 10 * 60_000,
+    async fazer(dicaConta) { await pedirToken(false, true, dicaConta); },
   },
   async conta() {
     try {
