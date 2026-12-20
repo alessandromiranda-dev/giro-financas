@@ -14,7 +14,7 @@ async function fingirGoogle(ctx) {
   await ctx.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({
     contentType: 'text/javascript',
     body: `window.google = { accounts: { oauth2: {
-      initTokenClient: (c) => ({ requestAccessToken: () => setTimeout(() => c.callback({ access_token: 'token-teste', expires_in: 3600 }), 50) }),
+      initTokenClient: (c) => ({ requestAccessToken: (o) => { (window.__pedidos ||= []).push(o && o.prompt); setTimeout(() => c.callback({ access_token: 'token-teste', expires_in: 3600 }), 50); } }),
       revoke: () => {} } } };`,
   }));
   await ctx.route('https://www.googleapis.com/**', async (r) => {
@@ -120,6 +120,17 @@ async function fingirGoogle(ctx) {
   await a.goto(base + '#/ajustes'); await texto(a, 'Sincronizar agora');
   await a.getByRole('button', { name: 'Sincronizar agora' }).click(); await a.waitForTimeout(1500);
   ok((await lista(a)).includes('Lanche sem internet'), 'B: quando a internet volta, sobe sozinho e A recebe');
+
+  // o acesso do Google vence em 1 hora: o próximo toque renova sem pedir login, e a sincronização continua
+  await a.goto(base + '#/'); await a.waitForTimeout(500);
+  await a.evaluate(() => { localStorage.setItem('giro-google-token', JSON.stringify({ valor: 'token-teste', expira: Date.now() - 1000 })); window.__pedidos = []; });
+  await lancar(a, '7', 'Café depois de 1 hora');
+  await a.waitForTimeout(1500);
+  const pedidos = await a.evaluate(() => window.__pedidos);
+  const token = await a.evaluate(() => JSON.parse(localStorage.getItem('giro-google-token')));
+  ok(pedidos.includes('none') && token.expira > Date.now() + 50 * 60_000, 'acesso vencido: o próximo toque renova sozinho, sem tela de login');
+  await a.goto(base + '#/ajustes'); await texto(a, 'Última sincronização');
+  ok(!(await a.locator('main').innerText()).includes('expirou'), 'depois de renovar, a sincronização segue sem pedir para entrar');
 
   // desconectar não apaga nada
   await a.goto(base + '#/ajustes'); await texto(a, 'Desconectar');

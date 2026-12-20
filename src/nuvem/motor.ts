@@ -89,6 +89,10 @@ async function rodar(interativo: boolean) {
   if (!navigator.onLine) return mudar({ fase: 'ociosa', mensagem: 'Sem internet: as mudanças ficam guardadas no aparelho e sobem quando a conexão voltar.' });
   mudar({ fase: 'sincronizando', mensagem: undefined });
   try {
+    // no app Android dá para renovar o acesso sozinho, sem janela; no navegador, só depois de um toque (veja abaixo)
+    if (!interativo && c.renovacao && !c.renovacao.precisaGesto && c.renovacao.precisa()) {
+      await c.renovacao.fazer(lerEstado().conta).catch(() => undefined);
+    }
     await c.entrar(interativo);
     const arquivo = await c.baixar();
     const remota = arquivo ? lerFoto(await abrirNuvem(arquivo, k)) : fotoVazia(0);
@@ -114,7 +118,9 @@ async function rodar(interativo: boolean) {
 export function iniciarSincronizacaoAutomatica() {
   let espera: ReturnType<typeof setTimeout> | undefined;
   const logo = (ms: number) => {
-    if (!lerEstado().conector || !conectorAtual()?.conectado()) return;
+    const c = conectorAtual();
+    // sem acesso válido: no Android tenta renovar sozinho; no navegador espera o próximo toque
+    if (!lerEstado().conector || !c || (!c.conectado() && !(c.renovacao && !c.renovacao.precisaGesto))) return;
     clearTimeout(espera);
     espera = setTimeout(() => sincronizar(false), ms);
   };
@@ -123,6 +129,21 @@ export function iniciarSincronizacaoAutomatica() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') logo(500); });
   setInterval(() => logo(0), 5 * 60 * 1000);
   logo(1000);
+
+  // O acesso ao Google vale 1 hora. No navegador, renovar abre uma janelinha que some sozinha, e o navegador
+  // só deixa abrir janelas logo depois de um toque. Então, quando o acesso está para vencer (ou venceu),
+  // o próximo toque em qualquer lugar do app renova sem pedir login, e a sincronização continua.
+  let ultimaTentativa = 0;
+  const renovarNoToque = () => {
+    const c = conectorAtual();
+    const r = c?.renovacao;
+    if (!c || !r?.precisaGesto || !lerEstado().cabecalho || !r.precisa() || !navigator.onLine) return;
+    if (Date.now() - ultimaTentativa < 60_000) return;
+    ultimaTentativa = Date.now();
+    r.fazer(lerEstado().conta).then(() => sincronizar(false), () => undefined);
+  };
+  document.addEventListener('pointerdown', renovarNoToque, true);
+  document.addEventListener('keydown', renovarNoToque, true);
 }
 
 export function useNuvem(): Situacao {
