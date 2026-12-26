@@ -132,6 +132,25 @@ const servidor = http.createServer(async (req, res) => {
   fs.writeFileSync(dados, foto(2));
   ok(await texto(a, 'Do arquivo 1'), 'relê sozinho na hora em que o arquivo muda');
   ok(await texto(a, 'Mercado no computador'), 'sem apagar o que já estava no app');
+
+  // o caminho de volta: o que muda no app vai para o arquivo, sem perder o que estava nele
+  const noArquivo = () => JSON.parse(fs.readFileSync(dados, 'utf8'));
+  const descricoes = () => noArquivo().tabelas.lancamentos.map((l) => l.descricao);
+  const ate = async (f) => { for (let i = 0; i < 40; i++) { try { if (f()) return true; } catch { /* sendo trocado */ } await a.waitForTimeout(200); } return false; };
+  await lancar(a, '12', 'Lanche no app');
+  ok(await ate(() => ['Lanche no app', 'Mercado no computador', 'Padaria no outro', 'Do arquivo 0', 'Do arquivo 1'].every((d) => descricoes().includes(d))), 'o arquivo recebe o que foi lançado no app e na nuvem');
+  await a.waitForTimeout(2000);
+  const parado = fs.statSync(dados).mtimeMs;
+  await a.waitForTimeout(2500);
+  ok(fs.statSync(dados).mtimeMs === parado, 'sem mudanças, o arquivo não é regravado');
+  const f = noArquivo();
+  const saiu = f.tabelas.lancamentos.find((l) => l.descricao === 'Do arquivo 0');
+  f.tabelas.lancamentos = f.tabelas.lancamentos.filter((l) => l !== saiu);
+  f.excluidos.push({ uid: saiu.uid, tabela: 'lancamentos', em: Date.now() });
+  Object.assign(f.tabelas.lancamentos.find((l) => l.descricao === 'Lanche no app'), { descricao: 'Lanche corrigido', atualizadoEm: Date.now() });
+  fs.writeFileSync(dados, JSON.stringify(f));
+  ok(await texto(a, 'Lanche corrigido') && !(await a.locator('main').innerText()).includes('Do arquivo 0'), 'correção e exclusão feitas no arquivo chegam ao app');
+  ok(!fs.existsSync(dados + '.novo'), 'não sobra arquivo temporário');
   await a.screenshot({ path: `${out}/windows-lancamentos.png` });
 
   // acesso retirado na conta Google: pede para entrar de novo, sem perder dados

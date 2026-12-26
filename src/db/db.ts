@@ -80,6 +80,8 @@ let aplicandoNuvem = false;
 let restaurando = false;
 
 export const EVENTO_MUDOU = 'giro-dados-mudaram';
+/** Chegaram dados de fora (nuvem ou arquivo). Separado do outro para a nuvem não sincronizar em círculo. */
+export const EVENTO_RECEBEU = 'giro-dados-recebidos';
 function avisarMudanca() {
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENTO_MUDOU));
 }
@@ -157,6 +159,7 @@ export async function aplicarNuvem(gravar: Record<string, Registro[]>, apagar: R
   } finally {
     aplicandoNuvem = false;
   }
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENTO_RECEBEU));
 }
 
 export async function lerLocal<T>(nome: string): Promise<T | undefined> {

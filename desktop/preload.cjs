@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('giroDesktop', {
     nome: pedir('arquivo:nome'),
     escolher: pedir('arquivo:escolher'),
     ler: pedir('arquivo:ler'),
+    gravar: pedir('arquivo:gravar'),
     desligar: pedir('arquivo:desligar'),
     aoMudar: (f) => { ipcRenderer.on('arquivo:mudou', () => f()); },
   },

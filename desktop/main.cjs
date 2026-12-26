@@ -130,6 +130,21 @@ function prepararArquivo() {
     if (!c) return null;
     try { return fs.readFileSync(c, 'utf8'); } catch { throw new Error('O arquivo de dados ligado não foi encontrado.'); }
   });
+  // Devolve ao arquivo o que mudou no app. Só grava se ninguém mexeu nele desde a leitura; se mexeram,
+  // devolve false e a vigia faz o app ler de novo. Troca o arquivo inteiro, para nunca ficar pela metade.
+  responder('arquivo:gravar', (texto, lido) => {
+    const c = caminho();
+    if (!c || fs.readFileSync(c, 'utf8') !== String(lido)) return false;
+    const novo = c + '.novo';
+    try {
+      fs.writeFileSync(novo, String(texto));
+      fs.renameSync(novo, c);
+    } catch {
+      fs.rmSync(novo, { force: true });
+      throw new Error('O Giro não conseguiu gravar no arquivo de dados ligado.');
+    }
+    return true;
+  });
   responder('arquivo:desligar', () => { config.apagar(); vigiar(); });
   vigiar();
 }

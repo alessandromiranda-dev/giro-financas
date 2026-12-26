@@ -1,4 +1,4 @@
-import { aplicarNuvem, apagarLocal, EVENTO_MUDOU, fotoLocal, gravarLocal, lerLocal } from './db/db';
+import { aplicarNuvem, apagarLocal, EVENTO_MUDOU, EVENTO_RECEBEU, fotoLocal, gravarLocal, lerLocal } from './db/db';
 import { ponte, type Resposta } from './desktop';
 import { diferenca, lerFoto, mesclar, mesmoConteudo } from './domain/sincronia';
 
@@ -9,7 +9,8 @@ import { diferenca, lerFoto, mesclar, mesmoConteudo } from './domain/sincronia';
  *
  * - No celular ou em qualquer navegador: a pessoa escolhe o arquivo em Backup.
  * - No computador (Chrome e Edge): o arquivo fica "ligado" e é relido ao abrir e ao voltar para o app.
- * - No programa de Windows: igual, e também relê na hora em que o arquivo muda.
+ * - No programa de Windows: funciona nos dois sentidos. Relê na hora em que o arquivo muda e grava nele o que
+ *   mudou no app ou chegou da nuvem.
  * - Na pasta do computador (Giro.html): o `dados.js` ao lado define `window.GIRO_DADOS`.
  */
 interface ArquivoLigado {
@@ -85,6 +86,7 @@ export async function ligarArquivo(): Promise<boolean> {
     const texto = await daPonte(p.arquivo.escolher());
     if (texto === null) return false;
     await receberTexto(texto);
+    await devolverAoArquivo(texto);
     return true;
   }
   let arquivo: ArquivoLigado;
@@ -99,6 +101,13 @@ export async function ligarArquivo(): Promise<boolean> {
   return true;
 }
 
+/** Grava no arquivo ligado o que ele ainda não tem. `lido` é o texto que acabou de ser juntado ao app. */
+async function devolverAoArquivo(lido: string) {
+  const doArquivo = lerFoto(lido);
+  const junta = mesclar(await fotoLocal(), doArquivo);
+  if (!mesmoConteudo(junta, doArquivo)) await daPonte(ponte()!.arquivo.gravar(JSON.stringify(junta, null, 1), lido));
+}
+
 export type Leitura = 'sem-arquivo' | 'sem-permissao' | 'igual' | 'atualizado';
 
 /** Lê o arquivo ligado. Só pede permissão quando a pessoa clicou (`interativo`). */
@@ -107,7 +116,9 @@ export async function lerArquivoLigado(interativo = false): Promise<Leitura> {
   if (p) {
     const texto = await daPonte(p.arquivo.ler());
     if (texto === null) return 'sem-arquivo';
-    return (await receberTexto(texto)) ? 'atualizado' : 'igual';
+    const mudou = await receberTexto(texto);
+    await devolverAoArquivo(texto);
+    return mudou ? 'atualizado' : 'igual';
   }
   const arquivo = await lerLocal<ArquivoLigado>(CHAVE);
   if (!arquivo) return 'sem-arquivo';
@@ -123,6 +134,14 @@ export function iniciarEntradaAutomatica() {
   const ler = () => { lerArquivoLigado().catch((e) => console.warn('Arquivo ligado não pôde ser lido:', e)); };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ler(); });
   window.addEventListener('focus', ler);
-  ponte()?.arquivo.aoMudar(ler);
+  const p = ponte();
+  if (p) {
+    p.arquivo.aoMudar(ler);
+    // o que muda no app ou chega da nuvem volta para o arquivo (espera juntar mudanças seguidas)
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    const devolver = () => { clearTimeout(espera); espera = setTimeout(ler, 1000); };
+    window.addEventListener(EVENTO_MUDOU, devolver);
+    window.addEventListener(EVENTO_RECEBEU, devolver);
+  }
   ler();
 }
