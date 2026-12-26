@@ -53,6 +53,13 @@ if CAPACITOR=1 npx vite build >"$SAIDA/build-android.txt" 2>&1 && [ ! -f dist/sw
   [ $codigo -ne 0 ] && falhou=1
   parar
 else linha "build do Android" "FALHOU (veja $SAIDA/build-android.txt)"; falhou=1; fi
+echo "== Programa para Windows (Electron)"
+if [ ! -d desktop/node_modules ]; then linha "teste-windows" "pulado (rode: cd desktop && npm ci)"
+elif npm run build:windows >"$SAIDA/build-windows.txt" 2>&1; then
+  $(command -v xvfb-run >/dev/null && echo "xvfb-run -a") node "$AQUI/teste-windows.cjs" "$SAIDA" "$RAIZ" >"$SAIDA/teste-windows.txt" 2>&1; codigo=$?
+  linha "teste-windows" "$(grep -c '^OK' "$SAIDA/teste-windows.txt") OK, $(grep -c '^FALHA' "$SAIDA/teste-windows.txt") falhas"
+  [ $codigo -ne 0 ] && falhou=1
+else linha "build do Windows" "FALHOU (veja $SAIDA/build-windows.txt)"; falhou=1; fi
 # deixa dist/ como o build do site, que é o padrão
 BASE_PATH=/giro-financas/ npx vite build >/dev/null 2>&1
 

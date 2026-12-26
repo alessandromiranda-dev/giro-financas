@@ -1,0 +1,118 @@
+# Gera o programa do Giro para Windows (Electron).
+# - Em pull requests: testa no Windows, monta o instalador e deixa o arquivo para baixar (artifact).
+# - Na master: também atualiza a release "windows-latest", de onde o programa instalado se atualiza sozinho:
+#   https://github.com/alessandromiranda-dev/giro-financas/releases/download/windows-latest/Giro-Instalador.exe
+name: Programa Windows
+
+on:
+  push:
+    branches: [master]
+    paths: &arquivos
+      - 'src/**'
+      - 'public/**'
+      - 'desktop/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'tailwind.config.js'
+      - '.claude/skills/giro-financas/scripts/teste-windows.cjs'
+      - '.github/workflows/windows.yml'
+  pull_request:
+    paths: *arquivos
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    env:
+      TEM_CHAVE: ${{ secrets.GOOGLE_DESKTOP_SECRET != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+
+      - run: npm ci
+      - run: npx vite build
+        env:
+          WINDOWS: '1'
+
+      - name: Programas do Electron
+        working-directory: desktop
+        run: npm ci && node node_modules/electron/install.js
+
+      - name: Testar o programa no Windows
+        run: |
+          npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/pw" playwright
+          export NODE_PATH="$(cygpath -w "$RUNNER_TEMP/pw/node_modules")"
+          mkdir -p prints
+          node .claude/skills/giro-financas/scripts/teste-windows.cjs prints .
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prints-windows
+          path: prints
+          if-no-files-found: ignore
+
+      # sem o segredo o programa funciona, mas sem o botão de entrar com o Google
+      - name: Gravar a chave do login do Google
+        run: |
+          node -e "require('fs').writeFileSync('desktop/segredo.json', JSON.stringify({ segredo: process.env.SEGREDO || '' }))"
+        env:
+          SEGREDO: ${{ secrets.GOOGLE_DESKTOP_SECRET }}
+
+      # um código inventado: com a chave certa o Google responde "invalid_grant"; com a errada, "invalid_client"
+      - name: Conferir a chave com o Google
+        if: env.TEM_CHAVE == 'true'
+        run: |
+          id=$(grep -oE '[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com' desktop/main.cjs)
+          erro=$(curl -s https://oauth2.googleapis.com/token -d grant_type=refresh_token -d refresh_token=teste \
+            --data-urlencode "client_id=$id" --data-urlencode "client_secret=$SEGREDO" | grep -oE '"error": *"[a-z_]+"')
+          echo "Resposta do Google: $erro"
+          [[ "$erro" == *invalid_grant* ]]
+        env:
+          SEGREDO: ${{ secrets.GOOGLE_DESKTOP_SECRET }}
+
+      - name: Montar o instalador
+        working-directory: desktop
+        run: npx electron-builder --win --publish never -c.extraMetadata.version=0.1.${{ github.run_number }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: giro-windows
+          path: desktop/dist/Giro-Instalador.exe
+
+      - name: Publicar na release windows-latest
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-latest
+          name: Programa para Windows (última versão)
+          prerelease: true
+          make_latest: false
+          files: |
+            desktop/dist/Giro-Instalador.exe
+            desktop/dist/latest.yml
+          body: |
+            Giro para Windows, gerado a partir do commit ${{ github.sha }} (build ${{ github.run_number }}).
+            Baixe `Giro-Instalador.exe` e abra o arquivo para instalar.

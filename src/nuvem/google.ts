@@ -1,4 +1,6 @@
-import { plataforma } from '../plataforma';
+import { ehNativo, plataforma } from '../plataforma';
+import { ponte } from '../desktop';
+import { googleDesktop } from './googleDesktop';
 import { NOME_ARQUIVO, PrecisaEntrar, type Conector } from './conector';
 
 /**
@@ -15,7 +17,7 @@ const API = 'https://www.googleapis.com';
 
 interface Token { valor: string; expira: number }
 
-interface ClienteToken { requestAccessToken(opcoes?: { prompt?: string }): void }
+interface ClienteToken { requestAccessToken(opcoes?: { prompt?: string; login_hint?: string }): void }
 interface RespostaToken { access_token?: string; expires_in?: number; error?: string; scope?: string }
 declare global {
   interface Window {
@@ -53,6 +55,10 @@ function carregarScript(): Promise<void> {
   return carregando;
 }
 
+function lerTokenGuardado(): Token | null {
+  try { return JSON.parse(localStorage.getItem(CHAVE_TOKEN) ?? 'null') as Token | null; } catch { return null; }
+}
+
 function lerToken(): Token | null {
   try {
     const t = JSON.parse(localStorage.getItem(CHAVE_TOKEN) ?? 'null') as Token | null;
@@ -62,8 +68,48 @@ function lerToken(): Token | null {
   }
 }
 
-async function pedirToken(interativo: boolean): Promise<Token> {
-  if (!interativo) throw new PrecisaEntrar();
+function guardarToken(valor: string, segundos: number): Token {
+  const t = { valor, expira: Date.now() + segundos * 1000 };
+  localStorage.setItem(CHAVE_TOKEN, JSON.stringify(t));
+  return t;
+}
+
+/**
+ * No app Android o Google não deixa o login abrir dentro do app (WebView). Lá usamos o login nativo
+ * do Android (plugin @capgo/capacitor-social-login), que pede a mesma permissão do Drive numa tela do sistema.
+ * Precisa de um cliente "Android" no mesmo projeto do Google Cloud, com o pacote e o SHA-1 da chave do APK.
+ */
+let nativoIniciado: Promise<typeof import('@capgo/capacitor-social-login').SocialLogin> | null = null;
+function loginNativo() {
+  nativoIniciado ??= import('@capgo/capacitor-social-login').then(async ({ SocialLogin }) => {
+    await SocialLogin.initialize({ google: { webClientId: clientId() } });
+    return SocialLogin;
+  }).catch((e) => { nativoIniciado = null; throw e; });
+  return nativoIniciado;
+}
+
+async function pedirTokenNativo(silencioso = false): Promise<Token> {
+  const SocialLogin = await loginNativo();
+  let r;
+  try {
+    r = await SocialLogin.login({
+      provider: 'google',
+      // silencioso: entra sozinho na conta que já autorizou o Giro, sem mostrar a lista de contas
+      options: { scopes: [ESCOPO_DRIVE], ...(silencioso ? { style: 'bottom' as const, filterByAuthorizedAccounts: true, autoSelectEnabled: true } : {}) },
+    });
+  } catch (e) {
+    const msg = String((e as Error)?.message ?? e);
+    throw new Error(/cancel/i.test(msg) ? 'O login do Google foi cancelado.' : `O Google não liberou o acesso (${msg}).`);
+  }
+  const res = r.result as { accessToken?: { token?: string } | null };
+  if (!res.accessToken?.token) throw new Error('O Google não liberou o acesso ao Drive.');
+  // o token do Google vale 1 hora; guardamos um pouco menos para não usar um já vencido
+  return guardarToken(res.accessToken.token, 55 * 60);
+}
+
+async function pedirToken(interativo: boolean, silencioso = false, dicaConta?: string): Promise<Token> {
+  if (!interativo && !silencioso) throw new PrecisaEntrar();
+  if (ehNativo()) return pedirTokenNativo(silencioso);
   await carregarScript();
   return new Promise((ok, falha) => {
     const cliente = window.google!.accounts.oauth2.initTokenClient({
@@ -73,13 +119,12 @@ async function pedirToken(interativo: boolean): Promise<Token> {
         if (!r.access_token) return falha(new Error(r.error === 'access_denied' ? 'Acesso não autorizado.' : 'O Google não liberou o acesso.'));
         // a janela do Google deixa continuar sem marcar a caixinha do Drive: esse acesso não serve
         if (r.scope && !r.scope.split(' ').includes(ESCOPO_DRIVE)) return falha(new Error(FALTOU_DRIVE));
-        const t = { valor: r.access_token, expira: Date.now() + (r.expires_in ?? 3600) * 1000 };
-        localStorage.setItem(CHAVE_TOKEN, JSON.stringify(t));
-        ok(t);
+        ok(guardarToken(r.access_token, r.expires_in ?? 3600));
       },
       error_callback: (e) => falha(new Error(e.type === 'popup_closed' ? 'A janela do Google foi fechada.' : 'Não foi possível abrir o login do Google.')),
     });
-    cliente.requestAccessToken({ prompt: '' });
+    // prompt 'none': renova sem mostrar telas (a conta já autorizou o Giro)
+    cliente.requestAccessToken(silencioso ? { prompt: 'none', login_hint: dicaConta } : { prompt: '' });
   });
 }
 
@@ -107,12 +152,12 @@ async function idDoArquivo(): Promise<string | null> {
   return files[0]?.id ?? null;
 }
 
-export const google: Conector = {
+const googleWeb: Conector = {
   id: 'google',
   nome: 'Google Drive',
   configurado: () => !!clientId(),
-  // o Google não deixa abrir o login dentro do app Android/iOS (WebView); lá vai precisar de plugin nativo
-  disponivelAqui: () => plataforma() === 'navegador' || plataforma() === 'pwa',
+  // no Android o login é nativo (plugin); no iPhone ainda não há app
+  disponivelAqui: () => plataforma() !== 'ios',
   conectado: () => !!lerToken(),
   async entrar(interativo) {
     if (!lerToken()) await pedirToken(interativo);
@@ -120,7 +165,15 @@ export const google: Conector = {
   async sair() {
     const t = lerToken();
     localStorage.removeItem(CHAVE_TOKEN);
-    if (t && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(t.valor);
+    if (ehNativo()) {
+      await loginNativo().then((s) => s.logout({ provider: 'google' })).catch(() => undefined);
+    } else if (t && window.google?.accounts?.oauth2) window.google.accounts.oauth2.revoke(t.valor);
+  },
+  renovacao: {
+    get precisaGesto() { return !ehNativo(); },
+    // renova quando faltam menos de 10 minutos, para a sincronização não parar
+    precisa: () => (lerTokenGuardado()?.expira ?? 0) < Date.now() + 10 * 60_000,
+    async fazer(dicaConta) { await pedirToken(false, true, dicaConta); },
   },
   async conta() {
     try {
@@ -153,3 +206,6 @@ export const google: Conector = {
     });
   },
 };
+
+/** No programa de Windows, quem fala com o Google é o processo principal. */
+export const google: Conector = ponte() ? googleDesktop : googleWeb;

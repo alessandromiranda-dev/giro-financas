@@ -7,6 +7,8 @@ import { readFileSync } from 'node:fs';
 // O workflow de deploy define BASE_PATH; localmente usamos a raiz.
 // COMPUTADOR=1 gera a pasta que abre com dois cliques no Giro.html, sem servidor (veja `npm run build:computador`).
 const computador = process.env.COMPUTADOR === '1';
+// WINDOWS=1 gera as telas do programa de Windows (pasta `desktop/`), que as serve por um endereço próprio.
+const windows = process.env.WINDOWS === '1';
 const base = computador ? './' : process.env.BASE_PATH ?? '/';
 
 /**
@@ -35,7 +37,7 @@ export default defineConfig({
     ...(computador ? [abrirDoDisco()] : []),
     VitePWA({
       // No app Android (Capacitor) os arquivos já vêm dentro do app: sem service worker.
-      disable: process.env.CAPACITOR === '1' || computador,
+      disable: process.env.CAPACITOR === '1' || computador || windows,
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'apple-touch-icon.png', 'icon.svg'],
       manifest: {
@@ -62,7 +64,7 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // o Radar de Confluências (sinais/) e a Arena de Estratégias (arena/) são outros apps:
         // o service worker do Giro não deve capturá-los
-        navigateFallbackDenylist: [/\/(sinais|arena)(\/|$)/],
+        navigateFallbackDenylist: [/\/(sinais|arena)(\/|$)/, /privacidade\.html$/],
       },
     }),
   ],
@@ -72,6 +74,6 @@ export default defineConfig({
         chunkSizeWarningLimit: 2000,
         rollupOptions: { output: { format: 'iife', inlineDynamicImports: true, entryFileNames: 'arquivos/giro.js', assetFileNames: 'arquivos/giro[extname]' } },
       }
-    : {},
+    : windows ? { outDir: 'desktop/app' } : {},
   test: { environment: 'node' },
 } as any);

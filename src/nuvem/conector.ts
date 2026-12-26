@@ -22,6 +22,17 @@ export interface Conector {
   /** Conteúdo do arquivo do Giro na nuvem, ou null se ainda não existe. */
   baixar(): Promise<string | null>;
   enviar(conteudo: string): Promise<void>;
+  /**
+   * Renova o acesso sem pedir login de novo (o token do Google vale só 1 hora).
+   * `precisaGesto`: no navegador a renovação abre uma janelinha que some sozinha, e o navegador só
+   * deixa abrir janelas logo depois de um toque ou clique da pessoa.
+   */
+  renovacao?: {
+    precisaGesto: boolean;
+    /** O acesso vence em breve ou já venceu. */
+    precisa(): boolean;
+    fazer(dicaConta?: string): Promise<void>;
+  };
 }
 
 /** O acesso expirou ou foi revogado: é preciso entrar de novo (com um clique). */

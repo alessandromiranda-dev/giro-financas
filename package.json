@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "build:computador": "COMPUTADOR=1 vite build && mv dist-computador/index.html dist-computador/Giro.html",
+    "build:windows": "WINDOWS=1 vite build",
     "build:android": "CAPACITOR=1 vite build && cap sync android"
   },
   "dependencies": {
@@ -18,6 +19,7 @@
     "@capacitor/filesystem": "^8.1.6",
     "@capacitor/share": "^8.0.3",
     "@capgo/capacitor-native-biometric": "^8.9.3",
+    "@capgo/capacitor-social-login": "^8.7.13",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "lucide-react": "^1.83.0",
