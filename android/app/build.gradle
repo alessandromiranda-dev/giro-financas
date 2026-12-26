@@ -7,8 +7,9 @@ android {
         applicationId "io.github.cabousb.giro"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // No GitHub Actions cada build ganha um número maior, para instalar por cima do anterior
-        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer)
+        // Minutos desde 1970: cada build é maior que o anterior, venha do repositório público ou do privado,
+        // e por isso sempre instala por cima. Não troque por um número menor.
+        versionCode((System.currentTimeMillis() / 60000) as Integer)
         versionName "1.0.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
