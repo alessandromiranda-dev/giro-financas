@@ -10,7 +10,7 @@
 
 App de finanças pessoais para registrar o giro do dinheiro e receber orientações práticas: quanto sobrou, qual dívida pagar primeiro, onde aplicar a sobra e como resolver pendências no SPC/Serasa.
 
-🔗 **Demo:** https://alessandromiranda-dev.github.io/giro-financas/ · 📱 **APK Android:** [baixar](https://github.com/alessandromiranda-dev/giro-financas/releases/download/android-latest/giro.apk) · 📖 **Guia:** [docs/PASSO-A-PASSO.md](docs/PASSO-A-PASSO.md)
+🔗 **Demo:** https://alessandromiranda-dev.github.io/giro-financas/ · 💻 **Windows:** [instalador](https://github.com/alessandromiranda-dev/giro-financas/releases/download/windows-latest/Giro-Instalador.exe) · 📱 **APK Android:** [baixar](https://github.com/alessandromiranda-dev/giro-financas/releases/download/android-latest/giro.apk) · 📖 **Guia:** [docs/PASSO-A-PASSO.md](docs/PASSO-A-PASSO.md)
 
 > Feito com ajuda de IA (Claude Code): eu defini as regras, revisei e testei.
 
@@ -25,7 +25,7 @@ App de finanças pessoais para registrar o giro do dinheiro e receber orientaç�
 - **Front-end moderno:** React + TypeScript com Vite, Tailwind CSS, rotas e gráficos (Recharts), tema claro/escuro.
 - **Lógica de negócio testada:** regras financeiras isoladas em `src/domain/` e cobertas por testes com Vitest (94 testes).
 - **Dados offline:** banco local no navegador com IndexedDB (Dexie), migração de versões e backup em JSON.
-- **App instalável:** PWA com service worker (Workbox) e app Android nativo com Capacitor.
+- **App instalável:** PWA com service worker (Workbox), app Android nativo com Capacitor e programa para Windows com Electron.
 - **CI/CD:** GitHub Actions testa, compila e publica o site no GitHub Pages e gera o APK a cada push.
 
 ## Funcionalidades
@@ -55,6 +55,7 @@ npm install
 npm run dev      # abre em http://localhost:5173
 npm test         # testes da lógica financeira
 npm run build    # gera a versão de produção em dist/
+npm run build:windows  # telas do programa de Windows (depois: cd desktop && npm ci && npm start)
 npm run build:android  # build para o app Android + cópia para android/ (precisa do Android SDK para compilar)
 ```
 

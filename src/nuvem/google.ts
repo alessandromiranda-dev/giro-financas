@@ -1,4 +1,6 @@
 import { ehNativo, plataforma } from '../plataforma';
+import { ponte } from '../desktop';
+import { googleDesktop } from './googleDesktop';
 import { NOME_ARQUIVO, PrecisaEntrar, type Conector } from './conector';
 
 /**
@@ -150,7 +152,7 @@ async function idDoArquivo(): Promise<string | null> {
   return files[0]?.id ?? null;
 }
 
-export const google: Conector = {
+const googleWeb: Conector = {
   id: 'google',
   nome: 'Google Drive',
   configurado: () => !!clientId(),
@@ -204,3 +206,6 @@ export const google: Conector = {
     });
   },
 };
+
+/** No programa de Windows, quem fala com o Google é o processo principal. */
+export const google: Conector = ponte() ? googleDesktop : googleWeb;

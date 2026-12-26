@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "build:computador": "COMPUTADOR=1 vite build && mv dist-computador/index.html dist-computador/Giro.html",
+    "build:windows": "WINDOWS=1 vite build",
     "build:android": "CAPACITOR=1 vite build && cap sync android"
   },
   "dependencies": {

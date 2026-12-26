@@ -91,7 +91,7 @@ const base = process.env.GIRO_URL || 'http://localhost:4173/giro-financas/';
   const arquivo = await dl.path();
   const conteudo = fs.readFileSync(arquivo, 'utf8');
   ok(JSON.parse(conteudo).formato === 'giro-backup-protegido' && !conteudo.includes('1234.56'), 'backup exportado vem criptografado');
-  await p.locator('input[type=file]').setInputFiles(arquivo);
+  await p.locator('input[type=file]:not([data-testid])').setInputFiles(arquivo);
   ok(await texto('Digite a senha'), 'importar backup protegido pede a senha');
   await p.getByLabel('Senha do backup', { exact: true }).fill('errada-123');
   await p.getByRole('button', { name: 'Abrir e importar' }).click();

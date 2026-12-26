@@ -1,4 +1,5 @@
 import { aplicarNuvem, apagarLocal, EVENTO_MUDOU, fotoLocal, gravarLocal, lerLocal } from './db/db';
+import { ponte, type Resposta } from './desktop';
 import { diferenca, lerFoto, mesclar, mesmoConteudo } from './domain/sincronia';
 
 /**
@@ -8,6 +9,7 @@ import { diferenca, lerFoto, mesclar, mesmoConteudo } from './domain/sincronia';
  *
  * - No celular ou em qualquer navegador: a pessoa escolhe o arquivo em Backup.
  * - No computador (Chrome e Edge): o arquivo fica "ligado" e é relido ao abrir e ao voltar para o app.
+ * - No programa de Windows: igual, e também relê na hora em que o arquivo muda.
  * - Na pasta do computador (Giro.html): o `dados.js` ao lado define `window.GIRO_DADOS`.
  */
 interface ArquivoLigado {
@@ -55,12 +57,36 @@ export async function receberDadosDaPasta() {
 // ---------- Arquivo ligado (computador) ----------
 
 const CHAVE = 'arquivo-entrada';
-export const podeLigarArquivo = () => typeof window !== 'undefined' && !!window.showOpenFilePicker;
-export const arquivoLigado = () => lerLocal<ArquivoLigado>(CHAVE);
-export const desligarArquivo = () => apagarLocal(CHAVE);
+export const podeLigarArquivo = () => typeof window !== 'undefined' && (!!ponte() || !!window.showOpenFilePicker);
+
+/** No programa de Windows, o caminho do arquivo fica com o programa; no navegador, o app guarda o acesso. */
+async function daPonte<T>(r: Promise<Resposta<T>>): Promise<T> {
+  const x = await r;
+  if (x.erro !== undefined) throw new Error(x.erro);
+  return x.valor;
+}
+
+export async function arquivoLigado(): Promise<{ name: string } | undefined> {
+  const p = ponte();
+  if (!p) return lerLocal<ArquivoLigado>(CHAVE);
+  const name = await daPonte(p.arquivo.nome());
+  return name ? { name } : undefined;
+}
+
+export async function desligarArquivo() {
+  const p = ponte();
+  await (p ? daPonte(p.arquivo.desligar()) : apagarLocal(CHAVE));
+}
 
 /** A pessoa escolhe o arquivo; o app guarda o acesso para ler de novo sozinho. Devolve false se cancelou. */
 export async function ligarArquivo(): Promise<boolean> {
+  const p = ponte();
+  if (p) {
+    const texto = await daPonte(p.arquivo.escolher());
+    if (texto === null) return false;
+    await receberTexto(texto);
+    return true;
+  }
   let arquivo: ArquivoLigado;
   try {
     [arquivo] = await window.showOpenFilePicker!({ types: [{ description: 'Dados do Giro', accept: { 'application/json': ['.json'] } }] });
@@ -77,7 +103,13 @@ export type Leitura = 'sem-arquivo' | 'sem-permissao' | 'igual' | 'atualizado';
 
 /** Lê o arquivo ligado. Só pede permissão quando a pessoa clicou (`interativo`). */
 export async function lerArquivoLigado(interativo = false): Promise<Leitura> {
-  const arquivo = await arquivoLigado();
+  const p = ponte();
+  if (p) {
+    const texto = await daPonte(p.arquivo.ler());
+    if (texto === null) return 'sem-arquivo';
+    return (await receberTexto(texto)) ? 'atualizado' : 'igual';
+  }
+  const arquivo = await lerLocal<ArquivoLigado>(CHAVE);
   if (!arquivo) return 'sem-arquivo';
   let permissao = (await arquivo.queryPermission?.({ mode: 'read' })) ?? 'granted';
   if (permissao !== 'granted' && interativo) permissao = (await arquivo.requestPermission?.({ mode: 'read' })) ?? 'granted';
@@ -91,5 +123,6 @@ export function iniciarEntradaAutomatica() {
   const ler = () => { lerArquivoLigado().catch((e) => console.warn('Arquivo ligado não pôde ser lido:', e)); };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ler(); });
   window.addEventListener('focus', ler);
+  ponte()?.arquivo.aoMudar(ler);
   ler();
 }

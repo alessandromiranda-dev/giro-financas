@@ -1,0 +1,58 @@
+{
+  "name": "giro",
+  "productName": "Giro",
+  "description": "Giro: finanças pessoais",
+  "author": "Alessandro Miranda",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "instalador": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.cabousb.giro",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "google.cjs",
+      "segredo.json",
+      "app/**"
+    ],
+    "electronLanguages": [
+      "pt-BR"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "../public/pwa-512.png"
+    },
+    "nsis": {
+      "artifactName": "Giro-Instalador.${ext}",
+      "oneClick": true,
+      "perMachine": false,
+      "differentialPackage": false
+    },
+    "publish": {
+      "provider": "generic",
+      "url": "https://github.com/alessandromiranda-dev/giro-financas/releases/download/windows-latest"
+    }
+  },
+  "overrides": {
+    "semver": "^7.8.6",
+    "minimatch": "^11.0.8"
+  }
+}

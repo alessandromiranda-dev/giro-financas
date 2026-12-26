@@ -4,3 +4,6 @@ dist
 dist-computador
 dados.js
 dados.json
+desktop/app
+desktop/dist
+desktop/segredo.json

@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { ponte } from './desktop';
 
 /**
  * Tudo o que muda de uma plataforma para outra fica aqui.
@@ -9,9 +10,10 @@ import { Capacitor } from '@capacitor/core';
  * 2. dizer em `RECURSOS` o que ela sabe fazer;
  * 3. tratar o caso dela em `salvarArquivo` e `prepararPlataforma`, se for diferente das outras.
  */
-export type Plataforma = 'android' | 'ios' | 'pwa' | 'navegador';
+export type Plataforma = 'android' | 'ios' | 'windows' | 'pwa' | 'navegador';
 
 export function plataforma(): Plataforma {
+  if (ponte()) return 'windows';
   const nativa = Capacitor.getPlatform();
   if (nativa === 'android' || nativa === 'ios') return nativa;
   const instalado =
@@ -26,6 +28,7 @@ export const ehNativo = () => Capacitor.isNativePlatform();
 export const NOME_PLATAFORMA: Record<Plataforma, string> = {
   android: 'App Android (APK)',
   ios: 'App iPhone',
+  windows: 'Programa para Windows',
   pwa: 'App instalado pelo navegador',
   navegador: 'Navegador',
 };
@@ -50,6 +53,11 @@ export const RECURSOS: Record<Plataforma, Recursos> = {
     comoAtualiza: 'pela loja de apps.',
     armazenamentoPersistente: false,
   },
+  windows: {
+    ondeFicamOsDados: 'dentro do programa, neste computador.',
+    comoAtualiza: 'sozinho: baixa a versão nova enquanto você usa e instala quando você fecha o Giro.',
+    armazenamentoPersistente: false,
+  },
   pwa: {
     ondeFicamOsDados: 'no armazenamento do navegador, neste aparelho.',
     comoAtualiza: 'sozinho: o app procura versão nova sempre que você volta para ele.',
@@ -64,6 +72,7 @@ export const RECURSOS: Record<Plataforma, Recursos> = {
 
 export const LINK_SITE = 'https://alessandromiranda-dev.github.io/giro-financas/';
 export const LINK_APK = 'https://github.com/alessandromiranda-dev/giro-financas/releases/download/android-latest/giro.apk';
+export const LINK_WINDOWS = 'https://github.com/alessandromiranda-dev/giro-financas/releases/download/windows-latest/Giro-Instalador.exe';
 
 export type ResultadoArquivo = 'baixado' | 'compartilhado' | 'cancelado';
 
