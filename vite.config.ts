@@ -1,11 +1,26 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
 
 // No GitHub Pages o site fica em https://<usuario>.github.io/giro-financas/
 // O workflow de deploy define BASE_PATH; localmente usamos a raiz.
-const base = process.env.BASE_PATH ?? '/';
+// COMPUTADOR=1 gera a pasta que abre com dois cliques no Giro.html, sem servidor (veja `npm run build:computador`).
+const computador = process.env.COMPUTADOR === '1';
+const base = computador ? './' : process.env.BASE_PATH ?? '/';
+
+/**
+ * Aberto direto do disco (file://), o navegador recusa `<script type="module">`.
+ * Aqui o app vira um script comum, carregado depois do `dados.js` (que pode nem existir).
+ */
+const abrirDoDisco = (): Plugin => ({
+  name: 'giro-abrir-do-disco',
+  enforce: 'post',
+  transformIndexHtml: (html) =>
+    html
+      .replace(/<script type="module" crossorigin/g, '<script defer src="./dados.js"></script>\n    <script defer')
+      .replace(/<link rel="stylesheet" crossorigin/g, '<link rel="stylesheet"'),
+});
 
 // Versão mostrada em Ajustes → Sobre: número do package.json + commit do build (no GitHub Actions).
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
@@ -17,9 +32,10 @@ export default defineConfig({
   define: { __VERSAO__: JSON.stringify(versao) },
   plugins: [
     react(),
+    ...(computador ? [abrirDoDisco()] : []),
     VitePWA({
       // No app Android (Capacitor) os arquivos já vêm dentro do app: sem service worker.
-      disable: process.env.CAPACITOR === '1',
+      disable: process.env.CAPACITOR === '1' || computador,
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'apple-touch-icon.png', 'icon.svg'],
       manifest: {
@@ -50,5 +66,12 @@ export default defineConfig({
       },
     }),
   ],
+  build: computador
+    ? {
+        outDir: 'dist-computador',
+        chunkSizeWarningLimit: 2000,
+        rollupOptions: { output: { format: 'iife', inlineDynamicImports: true, entryFileNames: 'arquivos/giro.js', assetFileNames: 'arquivos/giro[extname]' } },
+      }
+    : {},
   test: { environment: 'node' },
 } as any);

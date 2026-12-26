@@ -11,6 +11,8 @@ Responda sempre em português do Brasil, de forma curta e sem jargão. Ele é es
 - App publicado (PWA): https://alessandromiranda-dev.github.io/giro-financas/
 - APK Android (link fixo, sempre a última versão): https://github.com/alessandromiranda-dev/giro-financas/releases/download/android-latest/giro.apk
 - Repositório: https://github.com/alessandromiranda-dev/giro-financas (público, branch principal **`master`**)
+- **No computador, sem servidor:** `npm run build:computador` gera `dist-computador/`; abra o `Giro.html` com dois cliques. Se houver um `dados.js` ao lado (uma foto da sincronização em `window.GIRO_DADOS`), o app junta com o que já tem ao abrir (`src/entrada.ts`; vence a mudança mais recente). **Nunca commite o `dados.js`**: ele tem dados financeiros.
+- **Receber dados de um arquivo** (Backup, `src/entrada.ts`): junta um `dados.json` sem apagar nada; no computador, o arquivo fica ligado e é relido ao abrir. A sincronização leva para o celular.
 - Passo a passo para ele: `docs/PASSO-A-PASSO.md`
 
 ## Mudança de nome do repositório (dez/2026)
