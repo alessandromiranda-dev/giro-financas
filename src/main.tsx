@@ -9,6 +9,7 @@ import { prepararPlataforma } from './plataforma';
 import { Trava } from './components/Trava';
 import { useDiscreto } from './seguranca';
 import { iniciarSincronizacaoAutomatica } from './nuvem/motor';
+import { iniciarEntradaAutomatica } from './entrada';
 
 // Cada página vira um arquivo separado, baixado só quando é aberta.
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -67,6 +68,7 @@ function App() {
 pedirArmazenamentoPersistente();
 prepararPlataforma();
 iniciarSincronizacaoAutomatica();
+iniciarEntradaAutomatica();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
