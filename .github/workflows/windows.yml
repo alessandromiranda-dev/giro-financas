@@ -74,7 +74,8 @@ jobs:
 
       # sem o segredo o programa funciona, mas sem o botão de entrar com o Google
       - name: Gravar a chave do login do Google
-        run: node -e "require('fs').writeFileSync('desktop/segredo.json', JSON.stringify({ segredo: process.env.SEGREDO || '' }))"
+        run: |
+          node -e "require('fs').writeFileSync('desktop/segredo.json', JSON.stringify({ segredo: process.env.SEGREDO || '' }))"
         env:
           SEGREDO: ${{ secrets.GOOGLE_DESKTOP_SECRET }}
 
