@@ -1,4 +1,4 @@
-// Bateria da sincronização na nuvem (14 passos) com o Google simulado: dois "aparelhos" (computador e celular)
+// Bateria da sincronização na nuvem (18 passos) com o Google simulado: dois "aparelhos" (computador e celular)
 // usam a mesma conta; confere criptografia, senha errada, junção dos dados, modo offline e volta da internet.
 // O login (accounts.google.com) e o Drive (googleapis.com) são respondidos por este script, sem internet.
 // Uso: GIRO_URL=... node teste-nuvem.cjs <pasta-saida>
@@ -14,12 +14,18 @@ async function fingirGoogle(ctx) {
   await ctx.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({
     contentType: 'text/javascript',
     body: `window.google = { accounts: { oauth2: {
-      initTokenClient: (c) => ({ requestAccessToken: () => setTimeout(() => c.callback({ access_token: 'token-teste', expires_in: 3600 }), 50) }),
+      initTokenClient: (c) => ({ requestAccessToken: () => setTimeout(() => {
+        // __semDrive: a pessoa clicou em Continuar sem marcar a caixinha do Drive
+        const semDrive = window.__semDrive; window.__semDrive = false;
+        c.callback({ access_token: semDrive ? 'token-sem-drive' : 'token-teste', expires_in: 3600, scope: semDrive ? 'openid email' : c.scope });
+      }, 50) }),
       revoke: () => {} } } };`,
   }));
   await ctx.route('https://www.googleapis.com/**', async (r) => {
     const req = r.request();
     const url = new URL(req.url());
+    if (req.headers().authorization === 'Bearer token-sem-drive')
+      return r.fulfill({ status: 403, json: { error: { code: 403, errors: [{ reason: 'insufficientPermissions' }] } } });
     if (req.headers().authorization !== 'Bearer token-teste') return r.fulfill({ status: 401, body: '{}' });
     if (url.pathname === '/oauth2/v3/userinfo') return r.fulfill({ json: { email: 'alguem@exemplo.com' } });
     if (url.pathname === '/drive/v3/files' && req.method() === 'GET') {
@@ -125,6 +131,19 @@ async function fingirGoogle(ctx) {
   await a.goto(base + '#/ajustes'); await texto(a, 'Desconectar');
   await a.getByRole('button', { name: 'Desconectar' }).click();
   ok(await texto(a, 'Entrar com Google') && (await lista(a)).includes('Padaria no celular'), 'desconectar mantém os dados no aparelho');
+
+  // caixinha do Drive não marcada na janela do Google
+  await a.evaluate(() => { window.__semDrive = true; });
+  await a.goto(base + '#/ajustes'); await texto(a, 'Entrar com Google');
+  await a.getByRole('button', { name: 'Entrar com Google' }).click();
+  ok(await texto(a, 'Faltou a permissão do Google Drive'), 'sem a caixinha do Drive, explica o que marcar');
+  ok(await a.evaluate(() => localStorage.getItem('giro-google-token')) === null, 'e não guarda o acesso incompleto');
+  // acesso incompleto guardado por uma versão antiga do app
+  await a.evaluate(() => localStorage.setItem('giro-google-token', JSON.stringify({ valor: 'token-sem-drive', expira: Date.now() + 3.6e6 })));
+  await a.getByRole('button', { name: 'Entrar com Google' }).click(); await a.waitForTimeout(800);
+  ok(await a.evaluate(() => localStorage.getItem('giro-google-token')) === null, 'acesso incompleto antigo é descartado');
+  await a.getByRole('button', { name: 'Entrar com Google' }).click();
+  ok(await texto(a, 'Encontramos dados do Giro'), 'no clique seguinte, com a permissão, funciona');
 
   console.log('erros no console:', errs);
   process.exitCode = falhas || errs.length ? 1 : 0;
