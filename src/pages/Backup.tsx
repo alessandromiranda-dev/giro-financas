@@ -5,6 +5,7 @@ import { Campo, Interruptor, Secao } from '../components/ui';
 import { abrirBackup, ehBackupProtegido, protegerBackup } from '../domain/cripto';
 import { pedirArmazenamentoPersistente } from '../components/Pwa';
 import { plataforma, RECURSOS, salvarArquivo } from '../plataforma';
+import { ponte } from '../desktop';
 import { arquivoLigado, desligarArquivo, lerArquivoLigado, ligarArquivo, podeLigarArquivo, receberTexto } from '../entrada';
 
 export const nomeBackup = () => `giro-backup-${new Date().toISOString().slice(0, 10)}.json`;
@@ -151,7 +152,9 @@ function ReceberDados() {
     <Secao titulo="Receber dados de um arquivo" icone={FileInput}>
       <p className="text-sm text-slate-600">
         Junta ao app os lançamentos, dívidas e metas de um arquivo <strong>dados.json</strong>. Diferente do backup, não apaga nada do que você já tem.
-        {podeLigarArquivo() && ' No computador, o arquivo fica ligado e o Giro lê de novo sempre que você abre o app.'}
+        {ponte()
+          ? ' O arquivo fica ligado: o Giro lê quando ele muda e grava nele, sem criptografia, o que você muda no app ou recebe da nuvem.'
+          : podeLigarArquivo() && ' No computador, o arquivo fica ligado e o Giro lê de novo sempre que você abre o app.'}
       </p>
       <div className="flex flex-col gap-2 sm:flex-row">
         {ligado ? (

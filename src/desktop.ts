@@ -14,6 +14,8 @@ export interface PonteDesktop {
     nome(): Promise<Resposta<string | null>>;
     escolher(): Promise<Resposta<string | null>>;
     ler(): Promise<Resposta<string | null>>;
+    /** Grava se o arquivo ainda for igual a `lido`; senão devolve false. */
+    gravar(texto: string, lido: string): Promise<Resposta<boolean>>;
     desligar(): Promise<Resposta<void>>;
     aoMudar(f: () => void): void;
   };
