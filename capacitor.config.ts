@@ -6,6 +6,10 @@ const config: CapacitorConfig = {
   appId: 'io.github.cabousb.giro',
   appName: 'Giro',
   webDir: 'dist',
+  plugins: {
+    // login do Google nativo (sincronização no Drive); os outros provedores ficam fora do APK
+    SocialLogin: { providers: { google: true, facebook: false, apple: false, twitter: false } },
+  },
 };
 
 export default config;
