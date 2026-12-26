@@ -6,6 +6,7 @@ import {
 import { diferenca, fotoVazia, lerFoto, mesclar, mesmoConteudo } from '../domain/sincronia';
 import { PrecisaEntrar, type Conector, type IdConector } from './conector';
 import { google } from './google';
+import { microsoft } from './microsoft';
 
 /**
  * Motor da sincronização ("offline primeiro"):
@@ -15,7 +16,7 @@ import { google } from './google';
  * O arquivo vai criptografado com a "senha da nuvem": o serviço de nuvem só guarda bytes ilegíveis.
  */
 
-export const CONECTORES: Record<IdConector, Conector | null> = { google, microsoft: null };
+export const CONECTORES: Record<IdConector, Conector | null> = { google, microsoft };
 
 interface Estado {
   conector: IdConector | null;

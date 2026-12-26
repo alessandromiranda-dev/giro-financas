@@ -222,6 +222,7 @@ function SecaoNuvem() {
   const [aviso, setAviso] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const google = CONECTORES.google!;
+  const microsoft = CONECTORES.microsoft!;
   const nomeServico = estado.conector ? CONECTORES[estado.conector]?.nome : '';
 
   const tentar = async (f: () => Promise<void>) => {
@@ -249,18 +250,22 @@ function SecaoNuvem() {
             Use os mesmos dados no celular e no computador. O Giro guarda um arquivo <strong>criptografado</strong> numa pasta escondida da
             sua própria nuvem, que só o app enxerga. Sem internet, tudo continua salvo no aparelho e sobe quando a conexão voltar.
           </p>
-          {!google.disponivelAqui() ? (
+          {!google.disponivelAqui() && !microsoft.disponivelAqui() && (
             <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
               Neste aparelho a sincronização ainda não está disponível. Ela funciona pelo site no navegador e no app Android.
             </p>
-          ) : !google.configurado() ? (
-            <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">O login do Google ainda não foi configurado neste site.</p>
-          ) : null}
+          )}
           <div className="flex flex-col gap-2 sm:flex-row">
-            <button className="btn" disabled={ocupado || !google.disponivelAqui() || !google.configurado()} onClick={() => conectar('google')}>
-              <Cloud size={16} /> Entrar com Google
-            </button>
-            <button className="btn-sec" disabled title="Em breve">Entrar com Microsoft (em breve)</button>
+            {[google, microsoft].map((c) => {
+              const pronto = c.disponivelAqui() && c.configurado();
+              return (
+                <button key={c.id} className={c.id === 'google' ? 'btn' : 'btn-sec'} disabled={ocupado || !pronto} onClick={() => conectar(c.id)}
+                  title={!c.disponivelAqui() ? 'Ainda não funciona neste aparelho' : !c.configurado() ? 'Em breve' : undefined}>
+                  <Cloud size={16} /> Entrar com {c.id === 'google' ? 'Google' : 'Microsoft (OneDrive)'}
+                  {!pronto && <span className="text-xs opacity-70">{c.disponivelAqui() ? '(em breve)' : '(pelo site)'}</span>}
+                </button>
+              );
+            })}
           </div>
         </>
       )}
@@ -270,7 +275,7 @@ function SecaoNuvem() {
           <p className="text-sm text-slate-600">
             {arquivoExiste
               ? <>Encontramos dados do Giro no seu {nomeServico}{estado.conta ? ` (${estado.conta})` : ''}. Digite a <strong>senha da nuvem</strong> para abrir.</>
-              : <>Crie uma <strong>senha da nuvem</strong>. Ela criptografa seus dados antes de sair do aparelho: nem o Google nem nós conseguimos ler.
+              : <>Crie uma <strong>senha da nuvem</strong>. Ela criptografa seus dados antes de sair do aparelho: nem o {nomeServico} nem nós conseguimos ler.
                   Use a mesma senha nos outros aparelhos.</>}
           </p>
           <div className="grid gap-3 sm:grid-cols-2">

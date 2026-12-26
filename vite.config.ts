@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 // No GitHub Pages o site fica em https://<usuario>.github.io/giro-financas/
 // O workflow de deploy define BASE_PATH; localmente usamos a raiz.
@@ -62,9 +63,8 @@ export default defineConfig({
         // guarda todo o app no aparelho para funcionar offline
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        // o Radar de Confluências (sinais/) e a Arena de Estratégias (arena/) são outros apps:
-        // o service worker do Giro não deve capturá-los
-        navigateFallbackDenylist: [/\/(sinais|arena)(\/|$)/, /privacidade\.html$/],
+        // a volta do login da Microsoft precisa chegar à página dela, não ao app; a política de privacidade é outra página
+        navigateFallbackDenylist: [/\/auth-microsoft\.html/, /privacidade\.html$/],
       },
     }),
   ],
@@ -74,6 +74,16 @@ export default defineConfig({
         chunkSizeWarningLimit: 2000,
         rollupOptions: { output: { format: 'iife', inlineDynamicImports: true, entryFileNames: 'arquivos/giro.js', assetFileNames: 'arquivos/giro[extname]' } },
       }
-    : windows ? { outDir: 'desktop/app' } : {},
+    : windows
+      ? { outDir: 'desktop/app' }
+      : {
+          rollupOptions: {
+            // site: auth-microsoft.html é a janela de retorno do login da Microsoft (OneDrive, só no navegador)
+            input: {
+              main: fileURLToPath(new URL('./index.html', import.meta.url)),
+              'auth-microsoft': fileURLToPath(new URL('./auth-microsoft.html', import.meta.url)),
+            },
+          },
+        },
   test: { environment: 'node' },
 } as any);
