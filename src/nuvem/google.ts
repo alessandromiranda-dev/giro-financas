@@ -1,4 +1,6 @@
 import { ehNativo, plataforma } from '../plataforma';
+import { ponte } from '../desktop';
+import { googleDesktop } from './googleDesktop';
 import { NOME_ARQUIVO, PrecisaEntrar, type Conector } from './conector';
 
 /**
@@ -7,14 +9,16 @@ import { NOME_ARQUIVO, PrecisaEntrar, type Conector } from './conector';
  * como não sensível. O login usa o Google Identity Services (token de acesso de 1 hora, sem servidor).
  */
 
-const ESCOPOS = 'https://www.googleapis.com/auth/drive.appdata openid email';
+const ESCOPO_DRIVE = 'https://www.googleapis.com/auth/drive.appdata';
+const ESCOPOS = `${ESCOPO_DRIVE} openid email`;
+const FALTOU_DRIVE = 'Faltou a permissão do Google Drive. Clique em "Sincronizar agora" (ou "Entrar com Google") de novo e marque a caixinha do Drive na janela do Google.';
 const CHAVE_TOKEN = 'giro-google-token';
 const API = 'https://www.googleapis.com';
 
 interface Token { valor: string; expira: number }
 
 interface ClienteToken { requestAccessToken(opcoes?: { prompt?: string; login_hint?: string }): void }
-interface RespostaToken { access_token?: string; expires_in?: number; error?: string }
+interface RespostaToken { access_token?: string; expires_in?: number; error?: string; scope?: string }
 declare global {
   interface Window {
     google?: {
@@ -91,7 +95,7 @@ async function pedirTokenNativo(silencioso = false): Promise<Token> {
     r = await SocialLogin.login({
       provider: 'google',
       // silencioso: entra sozinho na conta que já autorizou o Giro, sem mostrar a lista de contas
-      options: { scopes: ['https://www.googleapis.com/auth/drive.appdata'], ...(silencioso ? { style: 'bottom' as const, filterByAuthorizedAccounts: true, autoSelectEnabled: true } : {}) },
+      options: { scopes: [ESCOPO_DRIVE], ...(silencioso ? { style: 'bottom' as const, filterByAuthorizedAccounts: true, autoSelectEnabled: true } : {}) },
     });
   } catch (e) {
     const msg = String((e as Error)?.message ?? e);
@@ -113,6 +117,8 @@ async function pedirToken(interativo: boolean, silencioso = false, dicaConta?: s
       scope: ESCOPOS,
       callback: (r) => {
         if (!r.access_token) return falha(new Error(r.error === 'access_denied' ? 'Acesso não autorizado.' : 'O Google não liberou o acesso.'));
+        // a janela do Google deixa continuar sem marcar a caixinha do Drive: esse acesso não serve
+        if (r.scope && !r.scope.split(' ').includes(ESCOPO_DRIVE)) return falha(new Error(FALTOU_DRIVE));
         ok(guardarToken(r.access_token, r.expires_in ?? 3600));
       },
       error_callback: (e) => falha(new Error(e.type === 'popup_closed' ? 'A janela do Google foi fechada.' : 'Não foi possível abrir o login do Google.')),
@@ -130,6 +136,11 @@ async function chamar(caminho: string, init: RequestInit = {}): Promise<Response
     localStorage.removeItem(CHAVE_TOKEN);
     throw new PrecisaEntrar();
   }
+  if (r.status === 403 && (await r.clone().text()).includes('insufficientPermissions')) {
+    // acesso guardado sem a permissão do Drive: descarta, para o próximo clique pedir de novo
+    localStorage.removeItem(CHAVE_TOKEN);
+    throw new Error(FALTOU_DRIVE);
+  }
   if (!r.ok) throw new Error(`Google Drive respondeu ${r.status}.`);
   return r;
 }
@@ -141,7 +152,7 @@ async function idDoArquivo(): Promise<string | null> {
   return files[0]?.id ?? null;
 }
 
-export const google: Conector = {
+const googleWeb: Conector = {
   id: 'google',
   nome: 'Google Drive',
   configurado: () => !!clientId(),
@@ -195,3 +206,6 @@ export const google: Conector = {
     });
   },
 };
+
+/** No programa de Windows, quem fala com o Google é o processo principal. */
+export const google: Conector = ponte() ? googleDesktop : googleWeb;

@@ -1,3 +1,9 @@
 node_modules
 dist
 *.tsbuildinfo
+dist-computador
+dados.js
+dados.json
+desktop/app
+desktop/dist
+desktop/segredo.json

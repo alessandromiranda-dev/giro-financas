@@ -9,6 +9,7 @@ Guia simples para instalar e usar o Giro e continuar o desenvolvimento dele.
 | O quê | Link |
 |---|---|
 | **App (computador e celular)** | https://alessandromiranda-dev.github.io/giro-financas/ |
+| **Programa para Windows** | https://github.com/alessandromiranda-dev/giro-financas/releases/download/windows-latest/Giro-Instalador.exe |
 | **App Android (APK)** | https://github.com/alessandromiranda-dev/giro-financas/releases/download/android-latest/giro.apk |
 | Código do app | https://github.com/alessandromiranda-dev/giro-financas |
 
@@ -26,7 +27,13 @@ Guia simples para instalar e usar o Giro e continuar o desenvolvimento dele.
 
 ## 2. Como instalar
 
-### 💻 No computador (Windows, Mac ou Linux)
+### 💻 No Windows: o programa (recomendado)
+1. Baixe o **Giro-Instalador.exe** (tabela acima) e abra o arquivo.
+2. Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações → Executar assim mesmo**. O aviso aparece porque o programa não tem assinatura digital paga.
+3. O Giro abre sozinho e fica no menu Iniciar. Ele **se atualiza sozinho** quando você fecha.
+4. Em **Ajustes → Entrar com Google**, o login abre no seu navegador. O Giro continua conectado depois, sem pedir de novo a cada hora.
+
+### 💻 No computador, pelo navegador (Windows, Mac ou Linux)
 1. Abra o **Google Chrome** ou o **Microsoft Edge**.
 2. Entre em **https://alessandromiranda-dev.github.io/giro-financas/**
 3. Clique no botão **Instalar**, no topo do app. Se ele não aparecer, clique no ícone de **monitor com setinha** no canto direito da barra de endereço.
@@ -101,7 +108,7 @@ Com a sincronização ligada, o celular e o computador usam os mesmos dados. O G
 
 > Se esquecer a senha da nuvem, ninguém consegue abrir os dados de lá (nem nós). Os dados de cada aparelho continuam.
 >
-> Funciona no site (navegador do computador ou do celular) e no app Android. No Android o login abre uma tela do próprio sistema para escolher a conta.
+> Funciona no programa para Windows, no app Android e no site. No Android o login abre uma tela do próprio sistema para escolher a conta; no Windows, abre no navegador.
 
 ### Configurar o login do Google (uma vez só, feito pelo dono do app)
 
@@ -116,8 +123,9 @@ O login só funciona depois que o app tem um "ID do cliente" do Google. É grát
 7. Copie o **ID do cliente** (termina em `.apps.googleusercontent.com`). Ele **não é segredo**; a "chave secreta do cliente" não é usada.
 8. Mande o ID para o Claude, que coloca no código (o do Giro já está em `src/nuvem/google.ts`).
 9. **Para o app Android:** em **Clientes** → **Criar cliente** → tipo **Android**. Nome do pacote `io.github.cabousb.giro` e impressão digital SHA-1 `E2:4C:71:72:2B:5F:7E:2C:CE:37:1F:44:1C:29:23:BA:20:1F:74:33` (a da chave do APK). Clique em **Criar**. Não precisa mandar esse ID: o app usa o da Web, e o Google confere o pacote e a chave sozinho. Pode levar alguns minutos (às vezes horas) para valer.
+10. **Para o programa de Windows:** em **Clientes** → **Criar cliente** → tipo **App para computador**. O ID vai em `desktop/main.cjs`. A chave secreta vai só no GitHub: repositório → **Settings → Secrets and variables → Actions → New repository secret**, com o nome `GOOGLE_DESKTOP_SECRET`. Nunca coloque essa chave no código nem numa conversa.
 
-Para abrir para todo mundo (sair do modo "Em teste"), o Google pede a **verificação da marca**: nome, logo, domínio próprio e política de privacidade publicados. Leva de 2 a 3 dias úteis.
+No modo "Em teste", o Google desconecta as contas **a cada 7 dias**. Para evitar isso, preencha em **Branding** a página inicial e a política de privacidade (`https://alessandromiranda-dev.github.io/giro-financas/privacidade.html`) e, em **Público-alvo**, clique em **Publicar app**. Mostrar o logo na tela do Google exige, à parte, a verificação da marca.
 
 ### Configurar o login da Microsoft / OneDrive (uma vez só, feito pelo dono do app)
 

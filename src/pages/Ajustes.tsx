@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, Cloud, CloudOff, DatabaseBackup, Download, ExternalLink, Info, Lock, Palette, RefreshCw, ShieldCheck, Smartphone } from 'lucide-react';
 import { Campo, Interruptor, Secao, Segmentado } from '../components/ui';
 import { SeletorTema } from '../components/Tema';
-import { biometriaDisponivel, confirmarBiometria, LINK_APK, LINK_SITE, NOME_PLATAFORMA, plataforma, RECURSOS, VERSAO } from '../plataforma';
+import { biometriaDisponivel, confirmarBiometria, LINK_APK, LINK_SITE, LINK_WINDOWS, NOME_PLATAFORMA, plataforma, RECURSOS, VERSAO } from '../plataforma';
 import { atualizarSeguranca, definirPin, removerPin, travarAgora, tentarPin, useDiscreto, useSeguranca } from '../seguranca';
 import { SenhaNuvemErrada, validarPin } from '../domain/cripto';
 import { CONECTORES, definirSenha, desligar, entrar, sincronizar, useNuvem } from '../nuvem/motor';
@@ -50,11 +50,18 @@ export default function Ajustes() {
 
       <Secao titulo="Usar em outro aparelho" icone={Smartphone}>
         <p className="text-sm text-slate-600">
-          O Giro funciona no navegador do computador, como app instalado pelo navegador e como app Android. Cada um guarda os
+          O Giro funciona como programa para Windows, como app Android e no navegador. Cada um guarda os
           dados separados: para usar os mesmos dados, ligue a <strong>Sincronização na nuvem</strong> nos dois, ou faça o backup aqui e
           use <strong>Importar backup</strong> no outro.
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
+          <a href={LINK_WINDOWS} target="_blank" rel="noreferrer" className="group flex items-start gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-emerald-300 hover:bg-emerald-50/40">
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-semibold text-slate-800">Programa para Windows</div>
+              <div className="text-xs text-slate-500">Baixe, abra o instalador e pronto. Atualiza sozinho.</div>
+            </div>
+            <ExternalLink size={16} className="mt-0.5 shrink-0 text-slate-400" />
+          </a>
           <a href={LINK_SITE} target="_blank" rel="noreferrer" className="group flex items-start gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-emerald-300 hover:bg-emerald-50/40">
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold text-slate-800">Site (computador e celular)</div>

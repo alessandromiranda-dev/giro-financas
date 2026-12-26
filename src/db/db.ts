@@ -103,6 +103,8 @@ export async function exportarBackup(): Promise<string> {
 
 export async function importarBackup(json: string) {
   const d = JSON.parse(json);
+  // arquivo de dados (foto) não é backup: importar por aqui apagaria tudo
+  if (d.tabelas) throw new Error('Este arquivo é de dados, não de backup. Use "Receber dados de um arquivo".');
   // aceita backups antigos (versão 1, sem metas)
   if (d.versao !== 1 && d.versao !== 2) throw new Error('Arquivo de backup inválido');
   const tabelas = [db.lancamentos, db.dividas, db.pendencias, db.config, db.metas];

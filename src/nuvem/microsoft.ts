@@ -75,7 +75,7 @@ export const microsoft: Conector = {
   nome: 'OneDrive',
   configurado: () => !!clientId(),
   // o login da Microsoft abre numa janela pop-up, que o app Android (WebView) não abre
-  disponivelAqui: () => plataforma() === 'navegador' || plataforma() === 'pwa',
+  disponivelAqui: () => (plataforma() === 'navegador' || plataforma() === 'pwa') && location.protocol !== 'file:',
   conectado: () => localStorage.getItem(MARCA) === '1',
   async entrar(interativo) {
     await token(interativo);
