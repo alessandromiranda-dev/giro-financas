@@ -5,6 +5,7 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, GraduationCap, Landmark, Lock
 import { useInsights } from '../hooks';
 import { brl, categoriasAcimaDaMedia, gastosPorCategoria, historico, rotuloMes } from '../domain/fluxo';
 import { analisarPendencia } from '../domain/pendencias';
+import { resumirContas } from '../domain/contas';
 import { ordenarDividas } from '../domain/dividas';
 import { analisarMeta, ordenarMetas } from '../domain/metas';
 import { nivelAtual } from '../domain/trilha';
@@ -23,6 +24,7 @@ export default function Dashboard() {
   const [todasDicas, setTodasDicas] = useState(false);
 
   const hist = historico(lancamentos, mes).map((r) => ({ ...r, nome: rotuloMes(r.mes, false).slice(0, 3) }));
+  const saldos = resumirContas(config.contas ?? [], lancamentos, hoje);
   const categorias = gastosPorCategoria(lancamentos, mes);
   const totalDividas = dividas.reduce((s, d) => s + d.saldo, 0);
   const primeira = ordenarDividas(dividas, 'avalanche')[0];
@@ -76,6 +78,23 @@ export default function Dashboard() {
           )}
         </div>
       </section>
+
+      {/* Saldo de verdade: a sobra acima é só entradas menos saídas do mês */}
+      <Link to="/contas" className="card group flex items-center gap-4 transition hover:border-emerald-200">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700"><Wallet size={22} /></span>
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-medium text-slate-500">Saldo nas contas</div>
+          {saldos.contas.length > 0 ? (
+            <>
+              <div className={`text-lg font-semibold tabular-nums md:text-xl ${saldos.disponivel < 0 ? 'text-red-600' : 'text-slate-800'}`}>{brl(saldos.disponivel)}</div>
+              {saldos.guardado > 0 && <div className="text-xs text-slate-500">mais {brl(saldos.guardado)} guardados</div>}
+            </>
+          ) : (
+            <div className="text-sm text-slate-700">Informe quanto você tem em cada banco</div>
+          )}
+        </div>
+        <ArrowRight size={16} className="shrink-0 text-slate-300 transition group-hover:text-emerald-600" />
+      </Link>
 
       {/* Atalhos: dívidas e reserva */}
       <div className="grid grid-cols-2 gap-3 md:gap-4">

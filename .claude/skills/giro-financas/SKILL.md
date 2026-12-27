@@ -60,6 +60,7 @@ Desde dez/2026 o Giro segue num **Projeto do Claude Code** só dele, ligado a es
 | `/` | Início | Cartão com a sobra do mês, dicas, gastos por categoria, últimos lançamentos, metas, atalho da trilha |
 | `/lancamentos` | Lançamentos | Receitas e despesas por mês, filtro, recorrentes; botão **+** abre o lançamento rápido em qualquer tela |
 | `/dividas` | Dívidas | Ordem de pagamento (avalanche ou bola de neve) e simulação de quitação |
+| `/contas` | Contas | Saldo de cada banco, da carteira e do que está guardado; os lançamentos feitos numa conta mudam o saldo sozinhos |
 | `/importar` | Importar extrato | Lê OFX ou CSV do banco no próprio aparelho, sugere categorias, desmarca repetidos e o pagamento da fatura, importa os marcados |
 | `/metas` | Metas | Objetivos com valor-alvo e prazo; guardar e retirar dinheiro; quanto guardar por mês |
 | `/investir` | Investir | Trilha de 4 níveis com travas e quiz, mais as taxas do dia (BCB) e cotações (brapi) |
@@ -87,6 +88,7 @@ Navegação: no celular, abas embaixo (Início, Lançamentos, Dívidas, Mais) co
 - Testes: `src/domain/domain.test.ts`, `src/domain/investir.test.ts`, `src/db/backup.test.ts`, `src/db/migracao.test.ts`, `src/domain/extrato.test.ts`.
 
 ## Regras de negócio (não mudar sem ele pedir)
+- **Saldo das contas** (`contas.ts`): a pessoa informa o saldo e o app soma o que for lançado **depois** naquela conta (`Lancamento.conta` + `lancadoEm`). Data anterior ao saldo não desconta de novo, data futura só entra no dia, e lançamento sem conta (cartão de crédito, extrato importado) não mexe em saldo. Corrigir o saldo recomeça a contagem. As contas ficam em `config.contas`, não numa tabela nova: versões antigas do app apagariam da nuvem uma tabela que não conhecem. "Sobra" é entradas menos saídas do mês, não é saldo.
 - **Dívidas:** cartão rotativo e cheque especial vão sempre para o topo. Depois vem a avalanche (maior juros) ou a bola de neve (menor saldo). A simulação aplica juros, paga o mínimo e põe o extra na primeira da fila; marca "impossível" se a dívida nunca acaba.
 - **Sobras** (`recomendarSobra`), nesta ordem: gastando mais do que ganha → alerta; dívida com juros acima de **1% a.m.** (`LIMITE_JUROS_CARO`) → quitar; reserva incompleta → Tesouro Selic ou CDB com liquidez diária; reserva completa → diversificar.
 - **Reserva de emergência:** despesa média × meses. Na trilha, os meses vêm do perfil: CLT 6, autônomo 12, servidor 3.

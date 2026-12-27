@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useState, type FormEvent, type ReactNode } from 'react';
 import { Trash2 } from 'lucide-react';
+import { useDados } from '../hooks';
 import { db } from '../db/db';
 import { lerValor, valorParaTexto } from '../domain/fluxo';
 import { hojeISO } from '../domain/pendencias';
@@ -48,6 +49,9 @@ function Formulario({ inicial, onPronto }: { inicial: Lancamento; onPronto: () =
   const set = <K extends keyof Lancamento>(k: K, v: Lancamento[K]) => setForm((f) => ({ ...f, [k]: v }));
   const categorias = form.tipo === 'receita' ? CATEGORIAS_RECEITA : CATEGORIAS_DESPESA;
   const receita = form.tipo === 'receita';
+  const contas = useDados().config.contas ?? [];
+  // lançamento novo já vem na primeira conta; quem edita vê o que foi escolhido antes
+  const conta = contas.some((c) => c.uid === form.conta) ? form.conta! : !form.id && form.conta === undefined ? contas[0]?.uid ?? '' : '';
 
   function mudarTipo(tipo: TipoLancamento) {
     setForm((f) => ({ ...f, tipo, categoria: (tipo === 'receita' ? CATEGORIAS_RECEITA : CATEGORIAS_DESPESA)[0] }));
@@ -57,7 +61,7 @@ function Formulario({ inicial, onPronto }: { inicial: Lancamento; onPronto: () =
     e.preventDefault();
     const valor = lerValor(valorTexto);
     if (valor <= 0) return setErro('Informe um valor maior que zero.');
-    const final = { ...form, valor, descricao: form.descricao.trim() || nomeCurto(form.categoria) };
+    const final = { ...form, valor, descricao: form.descricao.trim() || nomeCurto(form.categoria), conta: conta || undefined, lancadoEm: form.lancadoEm ?? Date.now() };
     if (final.id) await db.lancamentos.put(final);
     else await db.lancamentos.add(final);
     onPronto();
@@ -134,6 +138,15 @@ function Formulario({ inicial, onPronto }: { inicial: Lancamento; onPronto: () =
           </Campo>
         </div>
       </div>
+
+      {contas.length > 0 && (
+        <Campo label={receita ? 'Entrou em' : 'Saiu de'}>
+          <select className="input" value={conta} onChange={(e) => set('conta', e.target.value)}>
+            {contas.map((c) => <option key={c.uid} value={c.uid}>{c.nome}</option>)}
+            <option value="">Nenhuma (não mexe no saldo)</option>
+          </select>
+        </Campo>
+      )}
 
       <Interruptor ligado={form.recorrente} onMudar={(v) => set('recorrente', v)}>
         <span className="font-medium">Repete todo mês</span>
