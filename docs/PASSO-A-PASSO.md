@@ -73,6 +73,7 @@ Guia simples para instalar e usar o Giro e continuar o desenvolvimento dele.
    - Cartão rotativo e cheque especial vêm sempre primeiro.
    - **Importar extrato:** em vez de digitar tudo, baixe o extrato no app do banco (formato **OFX**, ou **CSV**) e toque em **Lançamentos → Importar extrato**. Confira a lista, ajuste a categoria se precisar e toque em **Importar**. O que já foi lançado e o pagamento da fatura do cartão vêm desmarcados.
 5. **Sobras:** diz onde colocar o dinheiro que sobra. A ordem é: quitar dívida cara → montar a reserva de emergência → investir. Informe ali quanto você já tem guardado.
+   - **Contas:** informe quanto você tem em cada banco, na carteira e na poupança. Ao lançar um gasto ou uma entrada, escolha a conta e o saldo muda sozinho. A **sobra** do Início é só o que entrou menos o que saiu no mês; o dinheiro que você tem aparece em **Saldo nas contas**.
 6. **Metas:** crie objetivos (viagem, celular novo...) com valor e prazo. O app diz quanto guardar por mês.
 7. **Investir:** é uma trilha de 4 níveis (reserva → renda fixa → fundos imobiliários → ações). Cada nível só libera quando a base está em dia e você acerta o quiz do nível anterior. Mostra as taxas do dia (Selic, CDI, IPCA).
 8. **SPC/Serasa:**

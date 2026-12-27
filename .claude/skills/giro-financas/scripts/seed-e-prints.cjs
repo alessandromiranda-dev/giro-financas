@@ -28,7 +28,7 @@ const M = [
   { nome:'Celular novo', icone:'📱', valorAlvo:2500, prazo:`${m(1)}-30`, aportes:[{data:`${m(2)}-05`,valor:900}], criadaEm:`${m(2)}-05` },
   { nome:'Curso de inglês', icone:'🎓', valorAlvo:1200, aportes:[{data:`${m(3)}-01`,valor:1200}], criadaEm:`${m(3)}-01` },
 ];
-const PAGINAS = [['investir','/investir'],['metas','/metas'],['inicio','/'],['lancamentos','/lancamentos'],['dividas','/dividas'],['sobras','/insights'],['pendencias','/pendencias'],['juridico','/juridico'],['backup','/backup']];
+const PAGINAS = [['investir','/investir'],['metas','/metas'],['contas','/contas'],['inicio','/'],['lancamentos','/lancamentos'],['dividas','/dividas'],['sobras','/insights'],['pendencias','/pendencias'],['juridico','/juridico'],['backup','/backup']];
 (async () => {
   const b = await chromium.launch();
   for (const [modo, ctxOpts] of [['celular', devices['iPhone 13']], ['desktop', { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 }]]) {
@@ -41,7 +41,7 @@ const PAGINAS = [['investir','/investir'],['metas','/metas'],['inicio','/'],['la
       await new Promise((r) => { const t = db.transaction(['lancamentos','dividas','pendencias','config','metas'], 'readwrite');
         ['lancamentos','dividas','pendencias','config','metas'].forEach(s => t.objectStore(s).clear()); M.forEach(x => t.objectStore('metas').add(x));
         L.forEach(x => t.objectStore('lancamentos').add(x)); D.forEach(x => t.objectStore('dividas').add(x)); P.forEach(x => t.objectStore('pendencias').add(x));
-        t.objectStore('config').add({ id:1, reservaAtual:1500, mesesReserva:6 }); t.oncomplete = r; });
+        t.objectStore('config').add({ id:1, reservaAtual:1500, mesesReserva:6, contas:[{uid:'c1',nome:'Banco Azul',tipo:'conta',saldo:1840.5,em:Date.now()},{uid:'c2',nome:'Banco Verde',tipo:'conta',saldo:-120.3,em:Date.now()},{uid:'c3',nome:'Carteira',tipo:'dinheiro',saldo:85,em:Date.now()},{uid:'c4',nome:'Poupança',tipo:'guardado',saldo:1500,em:Date.now()}] }); t.oncomplete = r; });
       db.close();
     }, { L, D, P, M });
     await p.reload(); await p.waitForTimeout(800);

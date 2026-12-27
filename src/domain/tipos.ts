@@ -12,6 +12,22 @@ export interface Lancamento {
   recorrente: boolean;
   /** id da transação no extrato do banco, quando veio de uma importação (evita importar duas vezes) */
   importado?: string;
+  /** uid da conta de onde saiu ou para onde foi o dinheiro (sem conta, não mexe em saldo) */
+  conta?: string;
+  /** quando foi lançado no app; diz se o saldo informado da conta já incluía este lançamento */
+  lancadoEm?: number;
+}
+
+export type TipoConta = 'conta' | 'dinheiro' | 'guardado';
+
+export interface Conta {
+  uid: string;
+  nome: string;
+  tipo: TipoConta;
+  /** saldo que a pessoa informou; pode ser negativo (cheque especial) */
+  saldo: number;
+  /** quando o saldo foi informado */
+  em: number;
 }
 
 export type TipoDivida =
@@ -60,6 +76,8 @@ export interface Configuracao {
   perfil?: 'clt' | 'autonomo' | 'servidor';
   /** níveis da trilha de investimentos com o quiz aprovado */
   quizzes?: number[];
+  /** contas e carteira. Ficam na configuração para sincronizar também com versões antigas do app */
+  contas?: Conta[];
 }
 
 export const CATEGORIAS_DESPESA = [

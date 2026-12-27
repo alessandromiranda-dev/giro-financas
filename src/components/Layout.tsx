@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowLeftRight, DatabaseBackup, Ellipsis, Eye, EyeOff, Lock, FileUp, House, Landmark, PiggyBank, Plus, Scale, Settings, ShieldAlert, Target, TrendingUp, type LucideIcon,
+  ArrowLeft, ArrowLeftRight, DatabaseBackup, Ellipsis, Eye, EyeOff, Lock, FileUp, House, Landmark, PiggyBank, Plus, Scale, Settings, ShieldAlert, Target, TrendingUp, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { InstalarApp } from './Pwa';
 import { Painel } from './ui';
@@ -15,6 +15,7 @@ export const PAGINAS: Item[] = [
   { to: '/', nome: 'Início', descricao: 'Resumo do mês e o que fazer agora', icone: House },
   { to: '/lancamentos', nome: 'Lançamentos', descricao: 'Tudo o que entrou e saiu', icone: ArrowLeftRight },
   { to: '/dividas', nome: 'Dívidas', descricao: 'Ordem de pagamento e simulação', icone: Landmark },
+  { to: '/contas', nome: 'Contas', descricao: 'Quanto você tem em cada banco e na carteira', icone: Wallet },
   { to: '/metas', nome: 'Metas', descricao: 'Objetivos para juntar dinheiro', icone: Target },
   { to: '/importar', nome: 'Importar extrato', descricao: 'Traga as movimentações do banco (OFX ou CSV)', icone: FileUp },
   { to: '/investir', nome: 'Investir', descricao: 'Trilha do básico ao avançado, com taxas do dia', icone: TrendingUp },

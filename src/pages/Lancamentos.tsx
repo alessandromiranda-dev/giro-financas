@@ -47,7 +47,7 @@ export default function Lancamentos() {
     .filter((l) => !doMesAtual.some((a) => a.descricao === l.descricao && a.valor === l.valor));
 
   async function copiarRecorrentes() {
-    await db.lancamentos.bulkAdd(recorrentesPendentes.map(({ id: _id, ...l }) => ({ ...l, data: mesAtual + l.data.slice(7) })));
+    await db.lancamentos.bulkAdd(recorrentesPendentes.map(({ id: _id, ...l }) => ({ ...l, data: mesAtual + l.data.slice(7), lancadoEm: Date.now() })));
   }
 
   return (

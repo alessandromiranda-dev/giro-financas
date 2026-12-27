@@ -19,6 +19,7 @@ const Insights = lazy(() => import('./pages/Insights'));
 const Pendencias = lazy(() => import('./pages/Pendencias'));
 const GuiaJuridico = lazy(() => import('./pages/GuiaJuridico'));
 const Backup = lazy(() => import('./pages/Backup'));
+const Contas = lazy(() => import('./pages/Contas'));
 const Metas = lazy(() => import('./pages/Metas'));
 const Investir = lazy(() => import('./pages/Investir'));
 const Importar = lazy(() => import('./pages/Importar'));
@@ -47,6 +48,7 @@ function App() {
               <Route path="/" element={<Dashboard />} />
               <Route path="/lancamentos" element={<Lancamentos />} />
               <Route path="/dividas" element={<Dividas />} />
+              <Route path="/contas" element={<Contas />} />
               <Route path="/metas" element={<Metas />} />
               <Route path="/importar" element={<Importar />} />
               <Route path="/investir" element={<Investir />} />
